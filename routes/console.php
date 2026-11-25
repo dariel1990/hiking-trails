@@ -8,11 +8,12 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Add your scraping schedule here
-Schedule::command('events:scrape --force')
-    ->dailyAt(setting('events_scrape_time', '02:00'))
-    ->appendOutputTo(storage_path('logs/scraper.log'))
-    ->onFailure(fn () => DeveloperAlert::send('events:scrape', 'Command exited with a non-zero status. See storage/logs/scraper.log for output.'));
+// The SmithersEvents scraper is disabled: events are managed in /admin/local-events.
+// `php artisan events:scrape` can still be run by hand. To re-enable the daily run:
+// Schedule::command('events:scrape --force')
+//     ->dailyAt(setting('events_scrape_time', '02:00'))
+//     ->appendOutputTo(storage_path('logs/scraper.log'))
+//     ->onFailure(fn () => DeveloperAlert::send('events:scrape', 'Command exited with a non-zero status. See storage/logs/scraper.log for output.'));
 
 // Carousel slides past their end date (or whose calendar event has finished) are
 // switched off just after local midnight.
