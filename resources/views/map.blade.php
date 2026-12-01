@@ -536,8 +536,8 @@
             <div class="flex items-center gap-2 max-md:w-full max-md:items-stretch">
                 <!-- Season -->
                 <div class="season-toggle-group flex gap-0.5 bg-white rounded-2xl p-1 max-md:p-0.5 shadow-md border border-gray-200 flex-shrink-0 max-md:[flex:6] max-md:items-stretch">
-                    <button data-season="summer" class="season-btn active flex items-center justify-center max-md:flex-1 px-3 py-1.5 max-md:py-0 rounded-xl text-xs font-semibold transition-all">☀️ Summer</button>
-                    <button data-season="winter" class="season-btn flex items-center justify-center max-md:flex-1 px-3 py-1.5 max-md:py-0 rounded-xl text-xs font-semibold transition-all">❄️ Winter</button>
+                    <button data-season="summer" class="season-btn {{ ($initialSeason ?? 'summer') === 'summer' ? 'active' : '' }} flex items-center justify-center max-md:flex-1 px-3 py-1.5 max-md:py-0 rounded-xl text-xs font-semibold transition-all">☀️ Summer</button>
+                    <button data-season="winter" class="season-btn {{ ($initialSeason ?? 'summer') === 'winter' ? 'active' : '' }} flex items-center justify-center max-md:flex-1 px-3 py-1.5 max-md:py-0 rounded-xl text-xs font-semibold transition-all">❄️ Winter</button>
                 </div>
                 <!-- Filters -->
                 <button id="all-filters-btn" class="flex items-center justify-center gap-1.5 bg-white rounded-2xl px-3 py-2 shadow-md border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-all flex-shrink-0 max-md:[flex:4]">
@@ -2807,7 +2807,7 @@
     class EnhancedTrailMap {
         constructor() {
             this.map = null;
-            this.currentSeason = 'summer';
+            this.currentSeason = @js($initialSeason ?? 'summer');
             this.currentDistance = '';
             this.currentDifficulty = '';
             this.activeFilters = {!! json_encode($activities->pluck('slug')->push('viewpoint')->push('highlights')->unique()->values()) !!};

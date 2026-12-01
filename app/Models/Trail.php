@@ -493,6 +493,23 @@ class Trail extends Model
     }
 
     /**
+     * The interactive map's season tab this trail or lake shows under: Summer when it has
+     * no active activities or any active summer / year-round one, otherwise Winter.
+     *
+     * @return 'summer'|'winter'
+     */
+    public function mapSeason(): string
+    {
+        $seasons = $this->activities()->where('is_active', true)->pluck('season_applicable');
+
+        if ($seasons->isEmpty() || $seasons->intersect(['summer', 'both'])->isNotEmpty()) {
+            return 'summer';
+        }
+
+        return 'winter';
+    }
+
+    /**
      * The seasons this lake shows under (same rule as scopeFishableInSeason).
      *
      * @return list<string> Subset of ['summer', 'winter']

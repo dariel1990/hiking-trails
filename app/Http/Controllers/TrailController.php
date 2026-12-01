@@ -344,10 +344,14 @@ class TrailController extends Controller
             ];
         }
 
+        // Open on the season the linked trail or lake shows under, so a winter-only one
+        // (e.g. ice fishing) is on the map rather than hidden by the default Summer tab.
+        $initialSeason = $focusTrail?->mapSeason() ?? 'summer';
+
         // Drives the municipality legend and the Town section of All Filters.
         $towns = Town::active()->ordered()->get();
 
-        return view('map', compact('activities', 'mapboxToken', 'focusCoordinates', 'towns'));
+        return view('map', compact('activities', 'mapboxToken', 'focusCoordinates', 'towns', 'initialSeason'));
     }
 
     /**
