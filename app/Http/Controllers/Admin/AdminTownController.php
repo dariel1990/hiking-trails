@@ -70,6 +70,10 @@ class AdminTownController extends Controller
             $town->update(['hero_image' => $this->storeHeroImage($request, $town)]);
         }
 
+        if ($request->hasFile('logo')) {
+            $town->update(['logo' => $this->storeLogo($request, $town)]);
+        }
+
         return redirect()->route('admin.towns.index')
             ->with('success', "{$town->name} created. Run `php artisan towns:assign` to attach nearby trails.");
     }
@@ -88,12 +92,18 @@ class AdminTownController extends Controller
             $town->update(['hero_image' => $this->storeHeroImage($request, $town)]);
         }
 
+        if ($request->hasFile('logo')) {
+            $this->deleteLogo($town);
+            $town->update(['logo' => $this->storeLogo($request, $town)]);
+        }
+
         return redirect()->route('admin.towns.index')->with('success', "{$town->name} updated.");
     }
 
     public function destroy(Town $town): RedirectResponse
     {
         $this->deleteHeroImage($town);
+        $this->deleteLogo($town);
         $name = $town->name;
         $town->delete();
 
@@ -116,6 +126,14 @@ class AdminTownController extends Controller
         return back()->with('success', 'Hero image removed.');
     }
 
+    public function destroyLogo(Town $town): RedirectResponse
+    {
+        $this->deleteLogo($town);
+        $town->update(['logo' => null]);
+
+        return back()->with('success', 'Logo removed.');
+    }
+
     /**
      * Normalise the submitted fields, translating the three-way indexing
      * choice back into the nullable boolean the column stores.
@@ -124,9 +142,10 @@ class AdminTownController extends Controller
      */
     private function attributes(TownRequest $request): array
     {
-        $attributes = $request->safe()->except(['hero_image', 'is_indexable']);
+        $attributes = $request->safe()->except(['hero_image', 'logo', 'is_indexable']);
 
         $attributes['is_active'] = $request->boolean('is_active');
+        $attributes['branding_enabled'] = $request->boolean('branding_enabled');
         $attributes['sort_order'] = (int) $request->input('sort_order', 0);
         $attributes['is_indexable'] = match ($request->input('is_indexable', 'auto')) {
             'index' => true,
@@ -144,8 +163,20 @@ class AdminTownController extends Controller
 
     private function deleteHeroImage(Town $town): void
     {
-        if ($town->hero_image) {
+        if (Town::isOwnedUpload($town->hero_image)) {
             Storage::disk('public')->delete($town->hero_image);
+        }
+    }
+
+    private function storeLogo(Request $request, Town $town): string
+    {
+        return $request->file('logo')->store("towns/{$town->id}", 'public');
+    }
+
+    private function deleteLogo(Town $town): void
+    {
+        if (Town::isOwnedUpload($town->logo)) {
+            Storage::disk('public')->delete($town->logo);
         }
     }
 }

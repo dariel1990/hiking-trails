@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\EntitlementController;
 use App\Http\Controllers\Api\EventImportController;
 use App\Http\Controllers\Api\LegalController;
 use App\Http\Controllers\Api\ReviewPromptEventController;
+use App\Http\Controllers\Api\TownXploreController;
 use App\Http\Controllers\Api\TrailPhotoController;
 use App\Http\Controllers\TrailController;
 use App\Http\Controllers\TrailNetworkController;
@@ -406,6 +407,10 @@ Route::withoutMiddleware(VerifyAppKey::class)->middleware('throttle:public-api')
                 'map_zoom' => (int) $town->map_zoom,
             ]);
     });
+
+    // Branded "Xplore [Town]" page: branding + ordered sections, same content as /{landing_path}.
+    Route::get('/towns/{town}/xplore', [TownXploreController::class, 'show'])
+        ->name('api.towns.xplore');
 
     // Tour driving route — multi-stop ORS calculation (used by admin compute button)
     Route::post('/tour-route', function (Request $request) {

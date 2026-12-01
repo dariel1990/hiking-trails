@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Placeholder: mountain trail">
+  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6C48B"/><stop offset="1" stop-color="#F3E6D2"/></linearGradient></defs>
+  <rect width="800" height="600" fill="url(#s)"/>
+  <circle cx="600" cy="170" r="60" fill="#FBE3B5"/>
+  <path d="M0 380 L170 200 L300 320 L450 150 L640 330 L800 230 V600 H0 Z" fill="#7DA599"/>
+  <path d="M0 450 L140 340 L280 430 L430 300 L600 440 L800 360 V600 H0 Z" fill="#2C5F5D"/>
+  <path d="M0 600 L0 520 Q200 470 400 520 T800 500 V600 Z" fill="#193634"/>
+  <path d="M360 600 Q420 540 470 520" stroke="#E8DCC4" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="2 22"/>
+</svg>

@@ -110,6 +110,10 @@
                             <td class="px-4 py-3">
                                 <a href="{{ route('towns.show', $town) }}" target="_blank" rel="noopener"
                                    class="text-blue-600 hover:underline">/hiking-trails/{{ $town->slug }}</a>
+                                @if($town->hasBrandedPage())
+                                    <a href="{{ $town->landingUrl() }}" target="_blank" rel="noopener"
+                                       class="block text-xs text-blue-600 hover:underline">Xplore page: /{{ $town->landing_path }}</a>
+                                @endif
                             </td>
                             <td class="px-4 py-3 text-right tabular-nums">{{ $town->trails_count }}</td>
                             <td class="px-4 py-3 text-right tabular-nums">{{ $town->businesses_count }}</td>
@@ -130,6 +134,7 @@
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-end gap-3">
                                     <a href="{{ route('admin.towns.edit', $town) }}" class="font-medium text-blue-600 hover:underline">Edit</a>
+                                    <a href="{{ route('admin.towns.sections.index', $town) }}" class="font-medium text-blue-600 hover:underline">Sections</a>
                                     <form action="{{ route('admin.towns.destroy', $town) }}" method="POST"
                                           onsubmit="return confirm('Delete {{ $town->name }}? Its trails and businesses are kept but become unassigned.')">
                                         @csrf

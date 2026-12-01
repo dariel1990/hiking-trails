@@ -36,6 +36,24 @@ class TownFactory extends Factory
         ];
     }
 
+    /**
+     * A town whose branded "Xplore [Town]" page is live at /{landing_path}.
+     */
+    public function branded(?string $landingPath = null): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'landing_path' => $landingPath ?? str($attributes['name'])->slug()->toString(),
+            'branding_enabled' => true,
+            'color' => '#C2410C',
+            'color_secondary' => '#1F2937',
+            'color_accent' => '#FACC15',
+            'welcome_line' => fake()->sentence(),
+            'website_url' => fake()->url(),
+            'contact_phone' => '250-555-0100',
+            'contact_email' => fake()->safeEmail(),
+        ]);
+    }
+
     public function inactive(): static
     {
         return $this->state(fn () => ['is_active' => false]);

@@ -42,6 +42,27 @@ class Town extends Model
         'sort_order',
         'is_active',
         'is_indexable',
+        'landing_path',
+        'hero_credit',
+        'logo',
+        'color_secondary',
+        'color_accent',
+        'welcome_line',
+        'contact_phone',
+        'contact_email',
+        'contact_address',
+        'branding_enabled',
+    ];
+
+    /**
+     * Xplore's own palette, used wherever a town has not set its branding.
+     *
+     * @var array{primary: string, secondary: string, accent: string}
+     */
+    public const DEFAULT_BRAND_COLORS = [
+        'primary' => '#2C5F5D',
+        'secondary' => '#193634',
+        'accent' => '#E87B35',
     ];
 
     protected function casts(): array
@@ -54,6 +75,7 @@ class Town extends Model
             'sort_order' => 'integer',
             'is_active' => 'boolean',
             'is_indexable' => 'boolean',
+            'branding_enabled' => 'boolean',
         ];
     }
 
@@ -80,6 +102,138 @@ class Town extends Model
     public function tours(): HasMany
     {
         return $this->hasMany(Tour::class);
+    }
+
+    public function sections(): HasMany
+    {
+        return $this->hasMany(TownSection::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function visibleSections(): HasMany
+    {
+        return $this->sections()->where('is_visible', true);
+    }
+
+    /**
+     * Whether the branded "Xplore [Town]" page is live for visitors.
+     */
+    public function hasBrandedPage(): bool
+    {
+        return $this->is_active && $this->branding_enabled && filled($this->landing_path);
+    }
+
+    public function landingUrl(): ?string
+    {
+        return filled($this->landing_path) ? route('towns.xplore', $this->landing_path) : null;
+    }
+
+    /**
+     * @return array{primary: string, secondary: string, accent: string}
+     */
+    public function brandColors(): array
+    {
+        return [
+            'primary' => $this->color ?: self::DEFAULT_BRAND_COLORS['primary'],
+            'secondary' => $this->color_secondary ?: self::DEFAULT_BRAND_COLORS['secondary'],
+            'accent' => $this->color_accent ?: self::DEFAULT_BRAND_COLORS['accent'],
+        ];
+    }
+
+    /**
+     * The town's colours as CSS custom properties, so one template can take
+     * on each town's branding. Values are validated hex on save and re-checked
+     * here, because they are printed into a style block.
+     */
+    public function brandingCssVariables(): string
+    {
+        return collect($this->brandColors())
+            ->map(function (string $hex, string $name) {
+                $safe = preg_match('/^#[0-9a-fA-F]{6}$/', $hex) ? $hex : self::DEFAULT_BRAND_COLORS[$name];
+
+                return "--brand-{$name}: {$safe};";
+            })
+            ->implode(' ');
+    }
+
+    public function logoUrl(): ?string
+    {
+        return self::assetUrl($this->logo);
+    }
+
+    public function heroImageUrl(): ?string
+    {
+        return self::assetUrl($this->hero_image);
+    }
+
+    /**
+     * Public URL for a branding image. Three kinds of value are stored:
+     * an upload on the public disk ("towns/3/logo.png"), a bundled
+     * placeholder ("images/towns/..."), or a reference to a file owned by
+     * something else ("/storage/trail-photos/..." or a full URL).
+     */
+    public static function assetUrl(?string $path): ?string
+    {
+        if (blank($path)) {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        if (str_starts_with($path, '/')) {
+            return url($path);
+        }
+
+        if (str_starts_with($path, 'images/')) {
+            return asset($path);
+        }
+
+        return asset('storage/'.$path);
+    }
+
+    /**
+     * Whether a branding image value is an upload this town owns, and so may
+     * be deleted from disk. Placeholders and references to other records'
+     * files (e.g. a trail photo reused by the seeder) never are.
+     */
+    public static function isOwnedUpload(?string $path): bool
+    {
+        return filled($path)
+            && ! str_starts_with($path, 'images/')
+            && ! str_starts_with($path, '/')
+            && ! str_contains($path, '://');
+    }
+
+    /**
+     * Active businesses of the given types for a branded page section, using
+     * the same "own first, then nearby" fallback as nearbyBusinesses().
+     *
+     * @param  list<string>  $types
+     * @return Collection<int, Business>
+     */
+    public function businessesOfTypes(array $types, int $limit = 6): Collection
+    {
+        $own = $this->businesses()->where('is_active', true)
+            ->when($types !== [], fn ($q) => $q->whereIn('business_type', $types))
+            ->with('media')
+            ->orderByDesc('is_featured')
+            ->orderBy('name')
+            ->limit($limit)
+            ->get();
+
+        if ($own->isNotEmpty()) {
+            return $own;
+        }
+
+        return Business::query()
+            ->where('is_active', true)
+            ->when($types !== [], fn ($q) => $q->whereIn('business_type', $types))
+            ->with('media')
+            ->whereRaw(sprintf('%s <= %F', $this->distanceExpression('latitude', 'longitude'), $this->fallbackRadiusKm()))
+            ->orderByRaw($this->distanceExpression('latitude', 'longitude'))
+            ->limit($limit)
+            ->get();
     }
 
     public function scopeActive(Builder $query): Builder

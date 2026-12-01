@@ -104,7 +104,7 @@ class TownController extends Controller
             'totalDistanceKm' => (float) $town->publishedTrails()->sum('distance_km'),
             'tours' => Tour::active()->tours()->inTown($town)->withCount('stops')->orderBy('sort_order')->orderBy('title')->get(),
             'businesses' => $town->nearbyBusinesses(6),
-            'events' => $this->eventsNear($town),
+            'events' => self::eventsNear($town),
             'mapMarkers' => $this->mapMarkers($town),
             'nearbyTowns' => $this->nearbyTowns($town),
             'shouldIndex' => $town->shouldIndex(),
@@ -117,7 +117,7 @@ class TownController extends Controller
      *
      * @return \Illuminate\Database\Eloquent\Collection<int, Event>
      */
-    private function eventsNear(Town $town)
+    public static function eventsNear(Town $town)
     {
         return Event::query()
             ->current()

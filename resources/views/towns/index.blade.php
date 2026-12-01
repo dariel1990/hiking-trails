@@ -124,7 +124,7 @@
                 {{-- Lead tile: one continuous panel, so there is no empty body
                      below the artwork when a town has no hero photo. --}}
                 @if($featured)
-                    @php($leadMap = $featured->hero_image ? asset('storage/'.$featured->hero_image) : $featured->staticMapUrl(740, 720, null, false))
+                    @php($leadMap = $featured->heroImageUrl() ?? $featured->staticMapUrl(740, 720, null, false))
                     <article class="lg:col-span-7">
                         <a href="{{ route('towns.show', $featured) }}"
                            class="town-lead group relative flex flex-col justify-end h-full min-h-[26rem] lg:min-h-[34rem] rounded-3xl overflow-hidden bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">

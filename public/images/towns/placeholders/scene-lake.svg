@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Placeholder: lake and forest">
+  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE3F0"/><stop offset="1" stop-color="#EAF6F9"/></linearGradient></defs>
+  <rect width="800" height="600" fill="url(#s)"/>
+  <path d="M0 300 L160 180 L300 280 L470 160 L650 270 L800 200 V360 H0 Z" fill="#A8C4B9"/>
+  <path d="M0 340 Q400 300 800 340 V360 H0 Z" fill="#2C5F5D"/>
+  <rect y="360" width="800" height="240" fill="#4A9BB0"/>
+  <path d="M80 420 H300 M420 450 H700 M160 500 H520 M560 540 H760" stroke="#D7EFF5" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+  <path d="M520 470 Q560 455 600 470 L585 478 Q560 470 535 478 Z" fill="#8B6F47"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Houston placeholder logo">
+  <rect width="240" height="240" rx="36" fill="#1F3A2E"/>
+  <path d="M28 168 L84 92 L114 128 L146 78 L212 168 Z" fill="#C2410C"/>
+  <path d="M146 78 L166 108 L152 104 L140 116 Z" fill="#F2B33D"/>
+  <path d="M40 182 Q120 150 200 182" stroke="#F2B33D" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <text x="120" y="222" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="3" fill="#FFFFFF">HOUSTON</text>
+  <text x="120" y="52" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="4" fill="#F2B33D">XPLORE</text>
+</svg>

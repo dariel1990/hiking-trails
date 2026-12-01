@@ -217,7 +217,7 @@
                         @foreach($band['towns'] as $destination)
                             @php($town = $destination['town'])
                             @php($accent = $town->colorOrDefault())
-                            @php($artwork = $town->hero_image ? asset('storage/'.$town->hero_image) : $town->staticMapUrl(760, 420, null, false))
+                            @php($artwork = $town->heroImageUrl() ?? $town->staticMapUrl(760, 420, null, false))
 
                             <article class="rt-card group relative flex flex-col rounded-3xl overflow-hidden bg-white ring-1 ring-forest-100"
                                      style="--accent: {{ $accent }}">

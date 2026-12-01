@@ -34,4 +34,11 @@
         @method('DELETE')
     </form>
 @endif
+
+@if($town->logo)
+    <form id="delete-logo-form" action="{{ route('admin.towns.logo.delete', $town) }}" method="POST" class="hidden">
+        @csrf
+        @method('DELETE')
+    </form>
+@endif
 @endsection

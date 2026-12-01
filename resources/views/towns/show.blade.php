@@ -6,7 +6,7 @@
         strip_tags($town->intro) ?: "Discover {$hikingTrailsCount} hiking trails and {$fishingLakesCount} fishing lakes around {$town->name}, British Columbia. Maps, difficulty, distance and local businesses.",
         155
     );
-    $heroUrl = $town->hero_image ? asset('storage/'.$town->hero_image) : null;
+    $heroUrl = $town->heroImageUrl();
     $hasAnything = $hikingTrails->isNotEmpty() || $fishingLakes->isNotEmpty();
 @endphp
 
@@ -268,6 +268,16 @@
             </p>
         </div>
 
+        @if($town->hasBrandedPage())
+            <div class="mb-8">
+                <a href="{{ $town->landingUrl() }}"
+                   class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-forest-800 shadow-lg transition hover:bg-sand-100">
+                    Xplore {{ $town->name }}: hike, bike, fish, shop &amp; stay
+                    <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
+                </a>
+            </div>
+        @endif
+
         @include('partials.app-promo-banner')
 
         {{-- Stats panel, reusing the glass treatment from the trails search bar --}}
@@ -310,6 +320,10 @@
             </div>
         </div>
     </div>
+
+    @if($heroUrl && $town->hero_credit)
+        <p class="absolute bottom-2 right-3 z-30 text-[11px] text-white/70">{{ $town->hero_credit }}</p>
+    @endif
 </section>
 
 {{-- About + map, deliberately asymmetric rather than a centred block --}}

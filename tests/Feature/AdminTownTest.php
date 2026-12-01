@@ -6,6 +6,8 @@ use App\Models\Town;
 use App\Models\Trail;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminTownTest extends TestCase
@@ -324,5 +326,77 @@ class AdminTownTest extends TestCase
             ->assertOk()
             // A hidden input carries the tab through the search form.
             ->assertSee('name="status" value="hidden"', false);
+    }
+
+    public function test_an_admin_can_save_branding_and_upload_a_logo(): void
+    {
+        Storage::fake('public');
+        $town = Town::factory()->create(['name' => 'Houston', 'slug' => 'houston-bc']);
+
+        $this->actingAs($this->makeAdmin())
+            ->put(route('admin.towns.update', $town), $this->payload([
+                'slug' => 'houston-bc',
+                'landing_path' => ' /Houston ',
+                'branding_enabled' => '1',
+                'color_secondary' => '#1F3A2E',
+                'color_accent' => '#F2B33D',
+                'welcome_line' => 'Welcome to Houston.',
+                'contact_phone' => '250-555-0142',
+                'contact_email' => 'visit@houston.example',
+                'logo' => UploadedFile::fake()->image('logo.png', 240, 240),
+            ]))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('admin.towns.index'));
+
+        $town->refresh();
+        $this->assertSame('houston', $town->landing_path);
+        $this->assertTrue($town->branding_enabled);
+        $this->assertSame('#F2B33D', $town->color_accent);
+        $this->assertTrue($town->hasBrandedPage());
+        Storage::disk('public')->assertExists($town->logo);
+
+        $this->actingAs($this->makeAdmin())->delete(route('admin.towns.logo.delete', $town));
+
+        Storage::disk('public')->assertMissing($town->logo);
+        $this->assertNull($town->fresh()->logo);
+    }
+
+    public function test_branding_validation_rejects_bad_values(): void
+    {
+        Town::factory()->create(['landing_path' => 'houston']);
+
+        $this->actingAs($this->makeAdmin())
+            ->post(route('admin.towns.store'), $this->payload([
+                'landing_path' => 'houston',
+                'color_accent' => 'red',
+                'contact_email' => 'not-an-email',
+                'logo' => UploadedFile::fake()->create('logo.svg', 10, 'image/svg+xml'),
+            ]))
+            ->assertSessionHasErrors(['landing_path', 'color_accent', 'contact_email', 'logo']);
+
+        $this->actingAs($this->makeAdmin())
+            ->post(route('admin.towns.store'), $this->payload(['landing_path' => 'burns--lake!']))
+            ->assertSessionHasErrors('landing_path');
+    }
+
+    public function test_the_edit_form_links_to_the_section_manager(): void
+    {
+        $town = Town::factory()->branded('houston')->create();
+
+        $this->actingAs($this->makeAdmin())
+            ->get(route('admin.towns.edit', $town))
+            ->assertOk()
+            ->assertSee(route('admin.towns.sections.index', $town), false)
+            ->assertSee(url('/houston'), false);
+    }
+
+    public function test_removing_a_bundled_hero_image_never_deletes_the_file_from_disk(): void
+    {
+        $town = Town::factory()->create(['hero_image' => 'images/towns/heroes/houston.webp']);
+
+        $this->actingAs($this->makeAdmin())->delete(route('admin.towns.hero-image.delete', $town));
+
+        $this->assertNull($town->fresh()->hero_image);
+        $this->assertFileExists(public_path('images/towns/heroes/houston.webp'));
     }
 }

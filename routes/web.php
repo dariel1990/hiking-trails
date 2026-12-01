@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminSubscriptionController;
 use App\Http\Controllers\Admin\AdminTourController;
 use App\Http\Controllers\Admin\AdminTownController;
+use App\Http\Controllers\Admin\AdminTownSectionController;
 use App\Http\Controllers\Admin\AdminTrailController;
 use App\Http\Controllers\Admin\AdminTrailNetworkController;
 use App\Http\Controllers\Admin\AdminTrailPhotoController;
@@ -37,9 +38,11 @@ use App\Http\Controllers\Subscription\StripeWebhookController;
 use App\Http\Controllers\Subscription\WebSubscriptionController;
 use App\Http\Controllers\TourController;
 use App\Http\Controllers\TownController;
+use App\Http\Controllers\TownLandingController;
 use App\Http\Controllers\TrailController;
 use App\Http\Controllers\TrailNetworkController;
 use App\Models\LegalDocumentVersion;
+use App\Support\TownLandingPath;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
@@ -375,6 +378,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('towns.toggle-active');
         Route::delete('/towns/{town}/hero-image', [AdminTownController::class, 'destroyHeroImage'])
             ->name('towns.hero-image.delete');
+        Route::delete('/towns/{town}/logo', [AdminTownController::class, 'destroyLogo'])
+            ->name('towns.logo.delete');
+
+        // Sections of a town's branded "Xplore [Town]" page
+        Route::post('/towns/{town}/sections/reorder', [AdminTownSectionController::class, 'reorder'])
+            ->name('towns.sections.reorder');
+        Route::patch('/towns/{town}/sections/{section}/toggle-visible', [AdminTownSectionController::class, 'toggleVisible'])
+            ->scopeBindings()
+            ->name('towns.sections.toggle-visible');
+        Route::resource('towns.sections', AdminTownSectionController::class)
+            ->except('show')
+            ->scoped();
+
         Route::resource('towns', AdminTownController::class)
             ->except('show')
             ->names([
@@ -505,3 +521,13 @@ Route::get('/mail-env', function () {
 Route::get('/mail-config-full', function () {
     return config('mail.mailers.smtp');
 });
+
+/*
+| Branded "Xplore [Town]" pages, e.g. /houston. Keep this the LAST route in
+| this file: it matches any single lowercase segment, so every real page
+| above must be registered first. Unknown paths still 404 in the controller,
+| and TownRequest refuses a landing path that collides with an existing route.
+*/
+Route::get('/{townPath}', TownLandingController::class)
+    ->where('townPath', TownLandingPath::PATTERN)
+    ->name('towns.xplore');

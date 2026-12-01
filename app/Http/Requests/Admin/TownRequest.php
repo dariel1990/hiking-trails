@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\TownLandingPath;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -36,6 +38,27 @@ class TownRequest extends FormRequest
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['boolean'],
             'is_indexable' => ['nullable', 'in:auto,index,noindex'],
+            'landing_path' => [
+                'nullable',
+                'string',
+                'max:64',
+                'regex:/^'.TownLandingPath::PATTERN.'$/',
+                Rule::unique('towns', 'landing_path')->ignore($this->route('town')),
+                function (string $attribute, mixed $value, Closure $fail) {
+                    if (is_string($value) && TownLandingPath::isReserved($value)) {
+                        $fail("/{$value} is already used by another page. Choose a different landing path.");
+                    }
+                },
+            ],
+            'branding_enabled' => ['boolean'],
+            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:5120'],
+            'color_secondary' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'color_accent' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'welcome_line' => ['nullable', 'string', 'max:255'],
+            'hero_credit' => ['nullable', 'string', 'max:255'],
+            'contact_phone' => ['nullable', 'string', 'max:50'],
+            'contact_email' => ['nullable', 'email', 'max:255'],
+            'contact_address' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -48,6 +71,20 @@ class TownRequest extends FormRequest
             'radius_km.max' => 'A town radius above 500 km would claim trails from every other town.',
             'slug.alpha_dash' => 'The slug may only contain letters, numbers, dashes and underscores.',
             'color.regex' => 'The map colour must be a 6-digit hex value such as #2C5F5D.',
+            'color_secondary.regex' => 'The secondary colour must be a 6-digit hex value such as #193634.',
+            'color_accent.regex' => 'The accent colour must be a 6-digit hex value such as #E87B35.',
+            'landing_path.regex' => 'The landing path may only contain lowercase letters, numbers and single dashes.',
+            'landing_path.unique' => 'Another town already uses this landing path.',
         ];
+    }
+
+    /**
+     * Landing paths are stored lowercase so /Houston and /houston can't both exist.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('landing_path'))) {
+            $this->merge(['landing_path' => strtolower(trim($this->input('landing_path'), " /\t\n"))]);
+        }
     }
 }

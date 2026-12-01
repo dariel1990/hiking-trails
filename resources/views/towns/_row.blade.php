@@ -1,4 +1,4 @@
-@php($rowMap = $town->hero_image ? asset('storage/'.$town->hero_image) : $town->staticMapUrl(200, 240))
+@php($rowMap = $town->heroImageUrl() ?? $town->staticMapUrl(200, 240))
 <article class="flex-1">
     <a href="{{ route('towns.show', $town) }}"
        class="town-row group grid grid-cols-[6.5rem,1fr,auto] sm:grid-cols-[7.5rem,1fr,auto] items-stretch h-full rounded-2xl overflow-hidden bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">

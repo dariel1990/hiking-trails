@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Http\Controllers\TownController;
+use App\Http\Controllers\TownLandingController;
 use App\Models\Town;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
@@ -30,7 +31,7 @@ class TownContentObserver
         Cache::forget('sitemap:urls');
 
         if ($model instanceof Town) {
-            Cache::forget(TownController::cacheKey($model));
+            $this->forgetTown($model);
 
             return;
         }
@@ -49,7 +50,17 @@ class TownContentObserver
         }
 
         foreach (Town::whereKey(array_unique($townIds))->get() as $town) {
-            Cache::forget(TownController::cacheKey($town));
+            $this->forgetTown($town);
         }
+    }
+
+    /**
+     * Clears both pages a town renders: the SEO landing page and the branded
+     * "Xplore [Town]" page (which also covers its API payload).
+     */
+    private function forgetTown(Town $town): void
+    {
+        Cache::forget(TownController::cacheKey($town));
+        Cache::forget(TownLandingController::cacheKey($town));
     }
 }

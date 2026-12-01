@@ -170,6 +170,73 @@
                 </p>
             </div>
         </div>
+
+        {{-- Branded "Xplore [Town]" page --}}
+        <div class="rounded-lg border bg-card text-card-foreground shadow-sm p-6 space-y-4">
+            <div>
+                <h3 class="text-lg font-semibold">Xplore {{ $town->name ?: 'Town' }} branding</h3>
+                <p class="text-sm text-muted-foreground mt-1">
+                    The branded landing page at <code>/{{ old('landing_path', $town->landing_path) ?: 'town-name' }}</code>.
+                    Its primary colour is the map colour above. The hero image and municipality website are shared with the town page.
+                </p>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="landing_path" class="block text-sm font-medium mb-1.5">Landing path</label>
+                    <div class="flex items-center">
+                        <span class="inline-flex h-10 items-center rounded-l-md border border-r-0 border-input bg-muted px-3 text-sm text-muted-foreground">{{ rtrim(url('/'), '/') }}/</span>
+                        <input type="text" name="landing_path" id="landing_path" maxlength="64"
+                               value="{{ old('landing_path', $town->landing_path) }}"
+                               placeholder="houston"
+                               class="flex h-10 w-full rounded-r-md border border-input bg-background px-3 py-2 text-sm">
+                    </div>
+                    <p class="mt-1 text-xs text-muted-foreground">Lowercase letters, numbers and dashes. Must not match an existing page such as <code>map</code> or <code>trails</code>.</p>
+                </div>
+                <div>
+                    <label for="welcome_line" class="block text-sm font-medium mb-1.5">Welcome line</label>
+                    <input type="text" name="welcome_line" id="welcome_line" maxlength="255"
+                           value="{{ old('welcome_line', $town->welcome_line) }}"
+                           placeholder="Welcome to the Steelhead Capital of Canada."
+                           class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                    <p class="mt-1 text-xs text-muted-foreground">One line under the hero heading. Falls back to the tagline.</p>
+                </div>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                @foreach(['color_secondary' => ['Secondary colour', 'Hero overlay and footer background.'], 'color_accent' => ['Accent colour', 'The word "Xplore" and the hero button.']] as $field => [$label, $help])
+                    @php($fallback = \App\Models\Town::DEFAULT_BRAND_COLORS[$field === 'color_secondary' ? 'secondary' : 'accent'])
+                    <div>
+                        <label for="{{ $field }}" class="block text-sm font-medium mb-1.5">{{ $label }}</label>
+                        <input type="color" name="{{ $field }}" id="{{ $field }}"
+                               value="{{ old($field, $town->{$field} ?: $fallback) }}"
+                               class="h-10 w-16 rounded-md border border-input bg-background p-1 cursor-pointer">
+                        <p class="mt-1 text-xs text-muted-foreground">{{ $help }}</p>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-3">
+                <div>
+                    <label for="contact_phone" class="block text-sm font-medium mb-1.5">Contact phone</label>
+                    <input type="text" name="contact_phone" id="contact_phone" maxlength="50"
+                           value="{{ old('contact_phone', $town->contact_phone) }}"
+                           class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label for="contact_email" class="block text-sm font-medium mb-1.5">Contact email</label>
+                    <input type="email" name="contact_email" id="contact_email"
+                           value="{{ old('contact_email', $town->contact_email) }}"
+                           class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label for="contact_address" class="block text-sm font-medium mb-1.5">Contact address</label>
+                    <input type="text" name="contact_address" id="contact_address" maxlength="255"
+                           value="{{ old('contact_address', $town->contact_address) }}"
+                           class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                </div>
+            </div>
+        </div>
     </div>
 
     {{-- Sidebar --}}
@@ -204,7 +271,7 @@
             <h3 class="text-lg font-semibold">Hero image</h3>
 
             @if($isEdit && $town->hero_image)
-                <img src="{{ asset('storage/'.$town->hero_image) }}" alt="" class="w-full h-36 object-cover rounded-md border">
+                <img src="{{ $town->heroImageUrl() }}" alt="" class="w-full h-36 object-cover rounded-md border">
                 <button type="button"
                         onclick="document.getElementById('delete-hero-form').submit()"
                         class="text-sm font-medium text-red-600 hover:underline">
@@ -215,6 +282,59 @@
             <input type="file" name="hero_image" accept="image/*"
                    class="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-black file:px-3 file:py-2 file:text-sm file:font-medium file:text-white">
             <p class="text-xs text-muted-foreground">Wide landscape shot, ideally 1600&times;900 or larger.</p>
+
+            <div>
+                <label for="hero_credit" class="block text-sm font-medium mb-1.5">Photo credit</label>
+                <input type="text" name="hero_credit" id="hero_credit" maxlength="255"
+                       value="{{ old('hero_credit', $town->hero_credit) }}"
+                       placeholder="Photo: Jane Doe, CC BY 2.0"
+                       class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                <p class="mt-1 text-xs text-muted-foreground">Required for Creative Commons photos. Shown in small text on the hero.</p>
+            </div>
+        </div>
+
+        <div class="rounded-lg border bg-card text-card-foreground shadow-sm p-6 space-y-4">
+            <h3 class="text-lg font-semibold">Branded page</h3>
+
+            <label class="flex items-center gap-2 text-sm font-medium">
+                <input type="hidden" name="branding_enabled" value="0">
+                <input type="checkbox" name="branding_enabled" value="1" @checked(old('branding_enabled', $town->branding_enabled))
+                       class="h-4 w-4 rounded border-input">
+                Xplore {{ $town->name ?: 'Town' }} page is live
+            </label>
+            <p class="text-xs text-muted-foreground">Needs a landing path and the town to be published.</p>
+
+            <div>
+                <p class="block text-sm font-medium mb-1.5">Town logo</p>
+                @if($isEdit && $town->logo)
+                    <img src="{{ $town->logoUrl() }}" alt="" class="mb-2 h-20 w-20 rounded-md border object-contain bg-white p-1">
+                    @if(\App\Models\Town::isOwnedUpload($town->logo))
+                        <button type="button"
+                                onclick="document.getElementById('delete-logo-form').submit()"
+                                class="mb-2 block text-sm font-medium text-red-600 hover:underline">
+                            Remove logo
+                        </button>
+                    @endif
+                @endif
+                <input type="file" name="logo" accept="image/png,image/webp,image/jpeg"
+                       class="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-black file:px-3 file:py-2 file:text-sm file:font-medium file:text-white">
+                <p class="mt-1 text-xs text-muted-foreground">Square PNG or WebP with a transparent background.</p>
+            </div>
+            @if($isEdit)
+                <div class="flex flex-col gap-2 border-t pt-4">
+                    <a href="{{ route('admin.towns.sections.index', $town) }}"
+                       class="inline-flex items-center justify-center rounded-md border border-input bg-background hover:bg-accent h-9 px-3 text-sm font-medium">
+                        Manage sections ({{ $town->sections()->count() }})
+                    </a>
+                    @if($town->hasBrandedPage())
+                        <a href="{{ $town->landingUrl() }}" target="_blank" rel="noopener"
+                           class="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline">
+                            View branded page
+                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        </a>
+                    @endif
+                </div>
+            @endif
         </div>
 
         @if($isEdit)

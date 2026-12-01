@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             TownSeeder::class,
             TownSeoSeeder::class,
             ConsolidatedTrailSeeder::class,
+            TownBrandingSeeder::class,
             SettingsSeeder::class,
             LegalDocumentSeeder::class,
         ]);
