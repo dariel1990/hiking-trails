@@ -474,6 +474,25 @@ class Trail extends Model
     }
 
     /**
+     * Hiking trails worth visiting in a season (Summer / Winter): an activity for that
+     * season (or "both"), or that season in best_seasons. A trail with neither (no
+     * season info at all) shows in every season.
+     *
+     * @param  Builder<Trail>  $query
+     * @return Builder<Trail>
+     */
+    public function scopeHikeableInSeason(Builder $query, string $season): Builder
+    {
+        return $query->where(function (Builder $q) use ($season) {
+            $q->whereHas('activities', fn (Builder $a) => $a->whereIn('season_applicable', [$season, 'both']))
+                ->orWhereJsonContains('best_seasons', ucfirst($season))
+                ->orWhere(fn (Builder $none) => $none
+                    ->whereDoesntHave('activities')
+                    ->where(fn (Builder $b) => $b->whereNull('best_seasons')->orWhereJsonLength('best_seasons', 0)));
+        });
+    }
+
+    /**
      * The seasons this lake shows under (same rule as scopeFishableInSeason).
      *
      * @return list<string> Subset of ['summer', 'winter']

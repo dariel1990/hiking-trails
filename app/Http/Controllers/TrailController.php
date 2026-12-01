@@ -93,8 +93,13 @@ class TrailController extends Controller
      */
     public function index(Request $request)
     {
-        $hikingTrails = $this->buildListingQuery($request)
+        // Trails filter by Summer / Winter tabs like the lakes page. Summer is the default, also
+        // for unknown values such as old ?season=spring links.
+        $season = array_key_exists((string) $request->season, Trail::getFishingSeasons()) ? $request->season : 'summer';
+
+        $hikingTrails = $this->buildListingQuery($request, filterBySeason: false)
             ->where('location_type', 'trail')
+            ->hikeableInSeason($season)
             ->orderBy('is_featured', 'desc')
             ->orderBy('name')
             ->paginate(setting('trails_per_page'), ['*'], 'hiking_page');
@@ -110,10 +115,13 @@ class TrailController extends Controller
                 'html' => view('trails._cards', ['trails' => $hikingTrails, 'type' => 'hiking'])->render(),
                 'has_more' => $hikingTrails->hasMorePages(),
                 'next_page' => $hikingTrails->currentPage() + 1,
+                // The Summer / Winter tabs swap the list in place and need the new totals.
+                'total' => $hikingTrails->total(),
+                'count' => $hikingTrails->count(),
             ]);
         }
 
-        return view('trails.index', compact('hikingTrails', 'activities', 'towns'));
+        return view('trails.index', compact('hikingTrails', 'activities', 'towns', 'season'));
     }
 
     /**

@@ -86,7 +86,7 @@
             :filters="[
                 ['name' => 'town', 'label' => 'Town', 'placeholder' => 'All towns', 'options' => $towns->pluck('name', 'slug')],
                 ['name' => 'activity', 'label' => 'Activity', 'placeholder' => 'All activities', 'options' => $activities->pluck('name', 'slug')],
-                ['name' => 'season', 'label' => 'Best season', 'placeholder' => 'Any season', 'options' => \App\Models\Trail::getSeasons()],
+                ['name' => 'season', 'label' => 'Season', 'placeholder' => 'Any season', 'options' => \App\Models\Trail::getFishingSeasons()],
                 ['name' => 'difficulty', 'label' => 'Challenge', 'placeholder' => 'Any level', 'options' => \App\Models\Trail::getDifficultyLevels()],
                 ['name' => 'distance', 'label' => 'Distance', 'placeholder' => 'Any distance', 'options' => \App\Models\Trail::getDistanceRanges()],
             ]"
