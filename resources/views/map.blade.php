@@ -5863,6 +5863,13 @@
                     setTimeout(() => {
                         const trail = this.allTrails.find(t => window.trailMatchesKey(t, trailId));
                         if (trail) {
+                            // Deep link from a lake page: open the Fishing tab so the lake's
+                            // marker is drawn. Only on arrival, so a later season switch
+                            // doesn't pull the visitor back from a tab they picked.
+                            if (!this._urlTrailTabActivated) {
+                                this._urlTrailTabActivated = true;
+                                this.activateLocationTab(trail.location_type === 'fishing_lake' ? 'fishing_lake' : 'trail');
+                            }
                             this.focusOnTrail(trail, { flyToTrail: true, activateLine: true });
                         }
                     }, 500);

@@ -92,6 +92,19 @@ class MapInitialSeasonTest extends TestCase
         $this->assertMapOpensOn('summer', 'retired-ski-trail');
     }
 
+    public function test_a_linked_lake_opens_the_fishing_tab_once_on_arrival(): void
+    {
+        $this->makeTrail('ice-lake', 'fishing_lake', ['winter']);
+
+        $html = $this->get(route('map', ['trail' => 'ice-lake']))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression(
+            "/if \(!this\._urlTrailTabActivated\) \{\s*this\._urlTrailTabActivated = true;\s*this\.activateLocationTab\(trail\.location_type === 'fishing_lake' \? 'fishing_lake' : 'trail'\);\s*\}\s*this\.focusOnTrail\(trail/",
+            $html,
+            'The tab switches before the lake is focused, since a tab click closes open panels.',
+        );
+    }
+
     public function test_the_map_defaults_to_summer_without_a_trail_or_with_an_unknown_one(): void
     {
         $this->assertMapOpensOn('summer', null);
