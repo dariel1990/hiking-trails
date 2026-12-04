@@ -44,7 +44,7 @@
     <!-- Meta Tags Stack -->
     @stack('meta')
     @if (app()->isProduction() && config('services.google_analytics.measurement_id'))
-        @php($gaMeasurementId = config('services.google_analytics.measurement_id'))
+        @php $gaMeasurementId = config('services.google_analytics.measurement_id'); @endphp
         <!-- Google tag (gtag.js) -->
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaMeasurementId }}"></script>
         <script>
@@ -113,52 +113,95 @@
 
                 
 
-                <!-- Desktop Navigation - Enhanced with better spacing and hover effects -->
-                <div class="hidden lg:flex items-center space-x-8">                    
-                    <a href="{{ route('home') }}" 
-                       class="relative text-forest-700 hover:text-accent-600 font-medium transition-all duration-300 py-2 group {{ request()->routeIs('home') ? 'text-accent-700' : '' }}">
+                @php
+                    $showLightsContest = \App\Models\LightsContest::hasCurrent();
+                    $navGroups = [
+                        [
+                            'label' => 'Xplore',
+                            'items' => [
+                                ['label' => 'Hiking Trails', 'url' => route('trails.index'), 'active' => request()->routeIs('trails.index')],
+                                ['label' => 'Fishing Lakes', 'url' => route('fishing-lakes.index'), 'active' => request()->routeIs('fishing-lakes.index')],
+                                ['label' => 'Ski Trails', 'url' => route('trail-networks.index', ['type' => 'ski']), 'active' => request()->routeIs('trail-networks.index') && request()->query('type') === 'ski'],
+                                ['label' => 'Mountain Bike Trails', 'url' => route('trail-networks.index', ['type' => 'mountain_biking']), 'active' => request()->routeIs('trail-networks.index') && request()->query('type') === 'mountain_biking'],
+                            ],
+                        ],
+                        [
+                            'label' => 'Things to Do',
+                            'items' => array_values(array_filter([
+                                ['label' => 'Tours', 'url' => route('tours.index'), 'active' => request()->routeIs('tours.*')],
+                                ['label' => 'Events', 'url' => route('local-events.index'), 'active' => request()->routeIs('local-events.*', 'christmas-parade')],
+                                $showLightsContest
+                                    ? ['label' => 'Christmas Lights', 'url' => route('christmas-lights'), 'active' => request()->routeIs('christmas-lights*'), 'badge' => 'Live']
+                                    : null,
+                            ])),
+                        ],
+                    ];
+                    foreach ($navGroups as $navGroupIndex => $navGroup) {
+                        $navGroups[$navGroupIndex]['active'] = collect($navGroup['items'])->contains('active', true);
+                    }
+                    $navLinkClass = 'relative whitespace-nowrap text-forest-700 hover:text-accent-600 font-medium transition-all duration-300 py-2 group text-[clamp(0.875rem,0.55rem+0.45vw,1rem)]';
+                @endphp
+
+                <!-- Desktop Navigation -->
+                <div class="hidden lg:flex items-center gap-[clamp(1rem,0.2rem+1.4vw,2rem)]">
+                    <a href="{{ route('home') }}"
+                       class="{{ $navLinkClass }} {{ request()->routeIs('home') ? 'text-accent-700' : '' }}">
                         <span>Home</span>
                         <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent-600 group-hover:w-full transition-all duration-300 {{ request()->routeIs('home') ? 'w-full' : '' }}"></div>
                     </a>
-                    <a href="{{ route('trails.index') }}"
-                    class="relative text-forest-700 hover:text-accent-600 font-medium transition-all duration-300 py-2 group {{ request()->routeIs('trails.index') ? 'text-accent-700' : '' }}">
-                        <span>Hiking Trails</span>
-                        <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent-600 group-hover:w-full transition-all duration-300 {{ request()->routeIs('trails.index') ? 'w-full' : '' }}"></div>
-                    </a>
-                    <a href="{{ route('fishing-lakes.index') }}"
-                    class="relative text-forest-700 hover:text-accent-600 font-medium transition-all duration-300 py-2 group {{ request()->routeIs('fishing-lakes.index') ? 'text-accent-700' : '' }}">
-                        <span>Fishing Lakes</span>
-                        <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent-600 group-hover:w-full transition-all duration-300 {{ request()->routeIs('fishing-lakes.index') ? 'w-full' : '' }}"></div>
-                    </a>
-                    <a href="{{ route('trail-networks.index') }}"
-                    class="relative text-forest-700 hover:text-accent-600 font-medium transition-all duration-300 py-2 group {{ request()->routeIs('trail-networks.*') ? 'text-accent-700' : '' }}">
-                        <span>Ski Trails</span>
-                        <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent-600 group-hover:w-full transition-all duration-300 {{ request()->routeIs('trail-networks.*') ? 'w-full' : '' }}"></div>
-                    </a>
+
+                    @foreach($navGroups as $navGroup)
+                        <div class="relative" x-data="{ open: false }"
+                             @mouseenter="open = true" @mouseleave="open = false"
+                             @keydown.escape="open = false; $refs.trigger.focus()"
+                             @focusout="if (! $el.contains($event.relatedTarget)) open = false">
+                            <button type="button" x-ref="trigger" @click="open = !open"
+                                    :aria-expanded="open" aria-haspopup="true"
+                                    class="{{ $navLinkClass }} inline-flex items-center gap-1 {{ $navGroup['active'] ? 'text-accent-700' : '' }}">
+                                <span>{{ $navGroup['label'] }}</span>
+                                <svg class="h-4 w-4 transition-transform duration-200" :class="open && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent-600 group-hover:w-full transition-all duration-300 {{ $navGroup['active'] ? 'w-full' : '' }}"></div>
+                            </button>
+
+                            <div x-show="open" x-cloak
+                                 x-transition:enter="transition ease-out duration-150"
+                                 x-transition:enter-start="opacity-0 -translate-y-1"
+                                 x-transition:enter-end="opacity-100 translate-y-0"
+                                 x-transition:leave="transition ease-in duration-100"
+                                 x-transition:leave-start="opacity-100 translate-y-0"
+                                 x-transition:leave-end="opacity-0 -translate-y-1"
+                                 class="absolute left-0 top-full pt-2 z-50">
+                                <div class="flex w-56 flex-col gap-0.5 overflow-hidden rounded-2xl bg-white p-2 shadow-xl ring-1 ring-black/5">
+                                    @foreach($navGroup['items'] as $navItem)
+                                        <a href="{{ $navItem['url'] }}"
+                                           @if($navItem['active']) aria-current="page" @endif
+                                           class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors {{ $navItem['active'] ? 'bg-accent-50 text-accent-700' : 'text-forest-700 hover:bg-gray-50 hover:text-accent-600' }}">
+                                            <span>{{ $navItem['label'] }}</span>
+                                            @if(! empty($navItem['badge']))
+                                                <span class="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-700">{{ $navItem['badge'] }}</span>
+                                            @endif
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+
                     <a href="{{ route('businesses.public.index') }}"
-                       class="relative text-forest-700 hover:text-accent-600 font-medium transition-all duration-300 py-2 group {{ request()->routeIs('businesses.public.*') ? 'text-accent-700' : '' }}">
+                       class="{{ $navLinkClass }} {{ request()->routeIs('businesses.public.*') ? 'text-accent-700' : '' }}">
                         <span>Local Businesses</span>
                         <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent-600 group-hover:w-full transition-all duration-300 {{ request()->routeIs('businesses.public.*') ? 'w-full' : '' }}"></div>
                     </a>
-                    <a href="{{ route('tours.index') }}"
-                    class="relative text-forest-700 hover:text-accent-600 font-medium transition-all duration-300 py-2 group {{ request()->routeIs('tours.*') ? 'text-accent-700' : '' }}">
-                        <span>Tours</span>
-                        <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent-600 group-hover:w-full transition-all duration-300 {{ request()->routeIs('tours.*') ? 'w-full' : '' }}"></div>
-                    </a>
-                    <a href="{{ route('local-events.index') }}"
-                    class="relative text-forest-700 hover:text-accent-600 font-medium transition-all duration-300 py-2 group {{ request()->routeIs('local-events.*', 'christmas-parade') ? 'text-accent-700' : '' }}">
-                        <span>Events</span>
-                        <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent-600 group-hover:w-full transition-all duration-300 {{ request()->routeIs('local-events.*', 'christmas-parade') ? 'w-full' : '' }}"></div>
-                    </a>
-                    <a href="{{ route('map') }}"
-                       class="relative text-forest-700 hover:text-accent-600 font-medium transition-all duration-300 py-2 group {{ request()->routeIs('map') ? 'text-accent-700' : '' }}">
-                        <span>Interactive Map</span>
-                        <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent-600 group-hover:w-full transition-all duration-300 {{ request()->routeIs('map') ? 'w-full' : '' }}"></div>
-                    </a>
                     <a href="{{ route('towns.index') }}"
-                       class="relative text-forest-700 hover:text-accent-600 font-medium transition-all duration-300 py-2 group {{ request()->routeIs('towns.*') ? 'text-accent-700' : '' }}">
-                        <span>Explore by Town</span>
+                       class="{{ $navLinkClass }} {{ request()->routeIs('towns.*') ? 'text-accent-700' : '' }}">
+                        <span>Towns</span>
                         <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent-600 group-hover:w-full transition-all duration-300 {{ request()->routeIs('towns.*') ? 'w-full' : '' }}"></div>
+                    </a>
+
+                    <a href="{{ route('map') }}"
+                       class="inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 font-medium shadow-sm transition-all duration-300 text-[clamp(0.875rem,0.55rem+0.45vw,1rem)] bg-accent-500 text-white hover:brightness-95 {{ request()->routeIs('map') ? 'ring-2 ring-accent-200' : '' }}">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                        <span>Map</span>
                     </a>
 
                     @guest
@@ -189,7 +232,7 @@
                                     <span class="absolute left-8 top-0.5 h-3 w-3 rounded-full bg-red-500 ring-2 ring-white" data-legal-notice-dot></span>
                                     <span class="sr-only">You have a policy update to review</span>
                                 @endif
-                                <span class="hidden xl:block text-sm font-medium text-forest-700 max-w-[120px] truncate">{{ $navUser->name }}</span>
+                                <span class="hidden 2xl:block text-sm font-medium text-forest-700 max-w-[120px] truncate">{{ $navUser->name }}</span>
                                 <svg class="h-4 w-4 text-gray-400 transition-transform duration-200" :class="open && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                             </button>
 
@@ -282,12 +325,19 @@
                     class="absolute top-full left-0 right-0 bg-white shadow-xl border-t border-gray-100">
                     <div class="py-4 space-y-2">
                         <a href="{{ route('home') }}" class="block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Home</a>
-                        <a href="{{ route('trails.index') }}" class="block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Hiking Trails</a>
-                        <a href="{{ route('fishing-lakes.index') }}" class="block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Fishing Lakes</a>
-                        <a href="{{ route('trail-networks.index') }}" class="block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Ski Trails</a>
-                        <a href="{{ route('tours.index') }}" class="block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Tours</a>
-                        <a href="{{ route('local-events.index') }}" class="block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Events</a>
                         <a href="{{ route('map') }}" class="block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Interactive Map</a>
+                        @foreach($navGroups as $navGroup)
+                            <p class="px-6 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-400">{{ $navGroup['label'] }}</p>
+                            @foreach($navGroup['items'] as $navItem)
+                                <a href="{{ $navItem['url'] }}" class="flex items-center justify-between px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">
+                                    <span>{{ $navItem['label'] }}</span>
+                                    @if(! empty($navItem['badge']))
+                                        <span class="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-700">{{ $navItem['badge'] }}</span>
+                                    @endif
+                                </a>
+                            @endforeach
+                        @endforeach
+                        <p class="px-6 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Local</p>
                         <a href="{{ route('businesses.public.index') }}" class="block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Local Businesses</a>
                         <a href="{{ route('towns.index') }}" class="block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Explore by Town</a>
 

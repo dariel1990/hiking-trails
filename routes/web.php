@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdminEmailLogController;
 use App\Http\Controllers\Admin\AdminEventController;
 use App\Http\Controllers\Admin\AdminLegalDocumentController;
+use App\Http\Controllers\Admin\AdminLightsContestController;
+use App\Http\Controllers\Admin\AdminLightsContestEntryController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminSubscriptionController;
 use App\Http\Controllers\Admin\AdminTourController;
@@ -31,6 +33,7 @@ use App\Http\Controllers\EventsController;
 use App\Http\Controllers\ExploreController;
 use App\Http\Controllers\LegalAcceptanceController;
 use App\Http\Controllers\LegalDocumentController;
+use App\Http\Controllers\LightsContestController;
 use App\Http\Controllers\LocalEventController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SitemapController;
@@ -163,6 +166,16 @@ Route::get('/local-events/{event:slug}', [LocalEventController::class, 'show'])-
 Route::get('/embed/local-events/{event:slug}', [LocalEventController::class, 'embed'])->name('local-events.embed');
 Route::get('/christmas-parade', [LocalEventController::class, 'christmasParade'])->name('christmas-parade');
 Route::get('/embed/christmas-parade', [LocalEventController::class, 'christmasParadeEmbed'])->name('christmas-parade.embed');
+
+// Christmas Lights Contest: browse the houses and vote (one vote per signed-in user).
+Route::get('/christmas-lights', [LightsContestController::class, 'current'])->name('christmas-lights');
+Route::get('/christmas-lights/sign-in', [LightsContestController::class, 'signIn'])
+    ->middleware('auth')
+    ->name('christmas-lights.sign-in');
+Route::post('/christmas-lights/{contest}/vote', [LightsContestController::class, 'vote'])
+    ->middleware(['auth', 'verified', 'throttle:20,1'])
+    ->name('christmas-lights.vote');
+Route::get('/christmas-lights/{contest:slug}', [LightsContestController::class, 'show'])->name('christmas-lights.show');
 
 // Public Trail Networks Routes
 Route::get('/trail-networks', [TrailNetworkController::class, 'index'])
@@ -372,6 +385,25 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 'update' => 'local-events.update',
                 'destroy' => 'local-events.destroy',
             ]);
+
+        // Christmas Lights Contest (public page: /christmas-lights)
+        Route::post('/christmas-lights/photos', [AdminLightsContestEntryController::class, 'uploadPhoto'])
+            ->name('christmas-lights.photos.upload');
+        Route::delete('/christmas-lights/photos', [AdminLightsContestEntryController::class, 'deleteUploadedPhoto'])
+            ->name('christmas-lights.photos.delete');
+        Route::get('/christmas-lights/{contest}/results', [AdminLightsContestController::class, 'results'])
+            ->name('christmas-lights.results');
+        Route::get('/christmas-lights/{contest}/results/export', [AdminLightsContestController::class, 'exportResults'])
+            ->name('christmas-lights.results.export');
+        Route::post('/christmas-lights/{contest}/entries/reorder', [AdminLightsContestEntryController::class, 'reorder'])
+            ->name('christmas-lights.entries.reorder');
+        Route::resource('christmas-lights.entries', AdminLightsContestEntryController::class)
+            ->except(['index', 'show'])
+            ->parameters(['christmas-lights' => 'contest'])
+            ->scoped();
+        Route::resource('christmas-lights', AdminLightsContestController::class)
+            ->except('show')
+            ->parameters(['christmas-lights' => 'contest']);
 
         // Town landing pages
         Route::patch('/towns/{town}/toggle-active', [AdminTownController::class, 'toggleActive'])
