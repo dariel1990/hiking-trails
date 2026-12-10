@@ -18,9 +18,8 @@
 
 @section('content')
 <!-- Hero Section -->
-<section class="relative flex items-center justify-center hero-gradient overflow-hidden">
-    <div class="absolute inset-0 bg-pattern-trees opacity-20 z-15"></div>
-    <div class="absolute inset-0 bg-black bg-opacity-40 z-20"></div>
+<section class="relative flex items-center justify-center bg-forest-900 overflow-hidden">
+    @include('partials.hero-map-background')
 
     <div class="relative z-30 text-center text-white max-w-6xl mx-auto px-4 flex flex-col justify-center py-20">
         <!-- Badge -->
@@ -34,7 +33,7 @@
         <div class="slide-in-up mb-8">
             <h1 class="text-5xl md:text-7xl font-bold leading-tight">
                 <span class="text-white text-shadow-lg">Explore Organized</span><br>
-                <span class="bg-gradient-to-r from-emerald-300 via-sand-200 to-accent-300 bg-clip-text text-transparent">
+                <span class="text-accent-500 text-shadow-lg">
                     {{ $pageTitle }}
                 </span>
             </h1>
@@ -64,6 +63,10 @@
                 🗺️ All Networks
             </a>
         </div>
+
+        @if($isSki || $isMountainBike)
+            @include('partials.santa-button')
+        @endif
     </div>
 </section>
 

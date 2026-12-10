@@ -12,12 +12,13 @@
 
     {{-- Hero --}}
     <header class="event-hero relative isolate flex min-h-[600px] flex-col overflow-hidden bg-forest-900 lg:min-h-[86vh]">
-        @include('local-events.partials._christmas-snow', ['class' => '-z-10'])
         @include('local-events.partials._christmas-lights', ['class' => 'absolute inset-x-0 top-0 z-10'])
         @if($event->cover_image_url)
             <img src="{{ $event->cover_image_url }}" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover">
             <div class="event-hero-tint absolute inset-0 -z-10 bg-forest-900/70"></div>
         @endif
+        {{-- After the photo and tint so the snow paints over them, still under the hero text. --}}
+        @include('local-events.partials._christmas-snow', ['class' => '-z-10'])
 
         <div class="mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6 lg:px-8 lg:pt-10">
             <a href="{{ route('local-events.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-white/75 hover:text-white">

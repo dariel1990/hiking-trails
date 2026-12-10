@@ -18,10 +18,10 @@
         --tour-primary-dark: #7f1720;
         --tour-primary-soft: #fdf4f4;
         --tour-primary-border: #e7a9ad;
-        --tour-accent: #D4A017;
-        --tour-accent-dark: #a87d0f;
-        --tour-accent-glow: rgba(212, 160, 23, 0.4);
-        --tour-accent-glow-clear: rgba(212, 160, 23, 0);
+        --tour-accent: #E87B35;
+        --tour-accent-dark: #c2410c;
+        --tour-accent-glow: rgba(232, 123, 53, 0.4);
+        --tour-accent-glow-clear: rgba(232, 123, 53, 0);
     }
     @endif
 

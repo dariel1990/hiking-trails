@@ -46,8 +46,6 @@ use App\Http\Controllers\TrailController;
 use App\Http\Controllers\TrailNetworkController;
 use App\Models\LegalDocumentVersion;
 use App\Support\TownLandingPath;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
 // Android App Links — Digital Asset Links file
@@ -480,79 +478,6 @@ Route::get('/events/{event}/details', [EventsController::class, 'getEventDetails
 
 //     return Artisan::output();
 // })->name('migrate.subscriptions');
-
-// Utility — run the trail-network sponsorship migrations (remove after deploy)
-Route::get('/migrate-sponsorships', function () {
-    Artisan::call('migrate', [
-        '--path' => 'database/migrations/2026_05_20_000908_create_trail_network_sponsors_table.php',
-        '--force' => true,
-    ]);
-    $createOutput = Artisan::output();
-
-    Artisan::call('migrate', [
-        '--path' => 'database/migrations/2026_05_20_001536_backfill_hudson_bay_mountain_sponsorship.php',
-        '--force' => true,
-    ]);
-    $backfillOutput = Artisan::output();
-
-    return nl2br(e($createOutput."\n".$backfillOutput));
-})->name('migrate.sponsorships');
-
-// Utility — run the carousel slides + google_id migrations (remove after deploy)
-Route::get('/migrate-carousel-google', function () {
-    Artisan::call('migrate', [
-        '--path' => 'database/migrations/2026_06_03_000001_create_carousel_slides_table.php',
-        '--force' => true,
-    ]);
-    $carouselOutput = Artisan::output();
-
-    Artisan::call('migrate', [
-        '--path' => 'database/migrations/2026_06_04_005841_add_google_id_to_users_table.php',
-        '--force' => true,
-    ]);
-    $googleIdOutput = Artisan::output();
-
-    return nl2br(e($carouselOutput."\n".$googleIdOutput));
-})->name('migrate.carousel-google');
-
-Route::get('/test-mail', function () {
-    try {
-        Mail::raw('Test Email', function ($message) {
-            $message->to('darielbongabong90@gmail.com')
-                ->subject('SMTP Test');
-        });
-
-        return 'Success';
-    } catch (Exception $e) {
-        return [
-            'error' => $e->getMessage(),
-            'trace' => get_class($e),
-        ];
-    }
-});
-
-Route::get('/mail-test-config', function () {
-    return [
-        'host' => config('mail.mailers.smtp.host'),
-        'port' => config('mail.mailers.smtp.port'),
-        'user' => config('mail.mailers.smtp.username'),
-        'encryption' => config('mail.mailers.smtp.encryption'),
-    ];
-});
-
-Route::get('/mail-env', function () {
-    return [
-        'MAIL_HOST' => env('MAIL_HOST'),
-        'MAIL_PORT' => env('MAIL_PORT'),
-        'MAIL_USERNAME' => env('MAIL_USERNAME'),
-        'MAIL_PASSWORD_EXISTS' => ! empty(env('MAIL_PASSWORD')),
-        'MAIL_ENCRYPTION' => env('MAIL_ENCRYPTION'),
-    ];
-});
-
-Route::get('/mail-config-full', function () {
-    return config('mail.mailers.smtp');
-});
 
 /*
 | Branded "Xplore [Town]" pages, e.g. /houston. Keep this the LAST route in

@@ -17,7 +17,7 @@
                 $photo = $entry->photos->first();
             @endphp
             <a href="#entry-{{ $entry->id }}" @click.prevent="scrollToEntry({{ $entry->id }})"
-                class="{{ $order }} group block overflow-hidden rounded-3xl border border-[var(--xmas-line)] bg-white shadow-sm transition hover:shadow-xl {{ $place === 0 ? 'md:-translate-y-4 ring-4 ring-amber-300/70' : '' }}">
+                class="{{ $order }} group block overflow-hidden rounded-3xl border border-[var(--xmas-line)] bg-white shadow-sm transition hover:shadow-xl {{ $place === 0 ? 'md:-translate-y-4 ring-4 ring-accent-300/70' : '' }}">
                 <div class="relative {{ $place === 0 ? 'aspect-[4/3]' : 'aspect-[16/10]' }} overflow-hidden bg-[var(--xmas-evergreen)]">
                     @if($photo)
                         <img src="{{ $photo->url }}" alt="{{ $entry->label() }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">

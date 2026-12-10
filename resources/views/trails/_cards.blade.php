@@ -1,10 +1,6 @@
 @foreach($trails as $trail)
 @php
-    $featuredUrl = $trail->featured_media_url;
-    if (!$featuredUrl) {
-        $firstPhoto = $trail->trailMedia->where('media_type', 'photo')->first();
-        $featuredUrl = $firstPhoto ? $firstPhoto->getThumbnail() ?? $firstPhoto->getUrl() : null;
-    }
+    $featuredUrl = $trail->cardImageUrl();
     /**
      * Derived per row rather than from the loop-level $type, so a mixed
      * collection (the homepage's "recently added" row) labels each card
@@ -27,7 +23,7 @@
      onclick="window.location.href='{{ $trail->publicUrl() }}'">
     <div class="trail-card-image group-hover:scale-105 transition-transform duration-500">
         @if($featuredUrl)
-            <img src="{{ $featuredUrl }}" alt="{{ $trail->name }}" class="w-full h-full object-cover">
+            <img src="{{ $featuredUrl }}" alt="{{ $trail->name }}" class="w-full h-full object-cover" loading="lazy" decoding="async">
         @else
             <div class="absolute inset-0 flex items-center justify-center bg-emerald-600">
                 <img src="{{ asset('images/xplore-smithers-logo.png') }}" alt="Xplore Smithers" class="w-32 h-32 object-contain">

@@ -119,19 +119,19 @@
                         [
                             'label' => 'Xplore',
                             'items' => [
-                                ['label' => 'Hiking Trails', 'url' => route('trails.index'), 'active' => request()->routeIs('trails.index')],
-                                ['label' => 'Fishing Lakes', 'url' => route('fishing-lakes.index'), 'active' => request()->routeIs('fishing-lakes.index')],
-                                ['label' => 'Ski Trails', 'url' => route('trail-networks.index', ['type' => 'ski']), 'active' => request()->routeIs('trail-networks.index') && request()->query('type') === 'ski'],
-                                ['label' => 'Mountain Bike Trails', 'url' => route('trail-networks.index', ['type' => 'mountain_biking']), 'active' => request()->routeIs('trail-networks.index') && request()->query('type') === 'mountain_biking'],
+                                ['icon' => 'fa-person-hiking', 'label' => 'Hiking Trails', 'url' => route('trails.index'), 'active' => request()->routeIs('trails.index')],
+                                ['icon' => 'fa-fish', 'label' => 'Fishing Lakes', 'url' => route('fishing-lakes.index'), 'active' => request()->routeIs('fishing-lakes.index')],
+                                ['icon' => 'fa-person-skiing-nordic', 'label' => 'Ski Trails', 'url' => route('trail-networks.index', ['type' => 'ski']), 'active' => request()->routeIs('trail-networks.index') && request()->query('type') === 'ski'],
+                                ['icon' => 'fa-person-biking', 'label' => 'Mountain Bike Trails', 'url' => route('trail-networks.index', ['type' => 'mountain_biking']), 'active' => request()->routeIs('trail-networks.index') && request()->query('type') === 'mountain_biking'],
                             ],
                         ],
                         [
                             'label' => 'Things to Do',
                             'items' => array_values(array_filter([
-                                ['label' => 'Tours', 'url' => route('tours.index'), 'active' => request()->routeIs('tours.*')],
-                                ['label' => 'Events', 'url' => route('local-events.index'), 'active' => request()->routeIs('local-events.*', 'christmas-parade')],
+                                ['icon' => 'fa-route', 'label' => 'Tours', 'url' => route('tours.index'), 'active' => request()->routeIs('tours.*')],
+                                ['icon' => 'fa-calendar-days', 'label' => 'Events', 'url' => route('local-events.index'), 'active' => request()->routeIs('local-events.*', 'christmas-parade')],
                                 $showLightsContest
-                                    ? ['label' => 'Christmas Lights', 'url' => route('christmas-lights'), 'active' => request()->routeIs('christmas-lights*'), 'badge' => 'Live']
+                                    ? ['icon' => 'fa-holly-berry', 'label' => 'Christmas Lights', 'url' => route('christmas-lights'), 'active' => request()->routeIs('christmas-lights*'), 'badge' => 'Live']
                                     : null,
                             ])),
                         ],
@@ -139,6 +139,13 @@
                     foreach ($navGroups as $navGroupIndex => $navGroup) {
                         $navGroups[$navGroupIndex]['active'] = collect($navGroup['items'])->contains('active', true);
                     }
+                    $navLocalGroup = [
+                        'label' => 'Local',
+                        'items' => [
+                            ['icon' => 'fa-store', 'label' => 'Local Businesses', 'url' => route('businesses.public.index'), 'active' => request()->routeIs('businesses.public.*')],
+                            ['icon' => 'fa-city', 'label' => 'Explore by Town', 'url' => route('towns.index'), 'active' => request()->routeIs('towns.*')],
+                        ],
+                    ];
                     $navLinkClass = 'relative whitespace-nowrap text-forest-700 hover:text-accent-600 font-medium transition-all duration-300 py-2 group text-[clamp(0.875rem,0.55rem+0.45vw,1rem)]';
                 @endphp
 
@@ -300,87 +307,135 @@
                     @endauth
                 </div>
 
-                <!-- CTA Button - Enhanced design -->
-                
-                <!-- Mobile menu button - Enhanced -->
-                <div class="lg:hidden" x-data="{ mobileOpen: false }">
-                    <button type="button" 
+                <!-- Mobile Navigation -->
+                <div class="lg:hidden" x-data="{ mobileOpen: false }"
+                     x-effect="document.body.classList.toggle('overflow-hidden', mobileOpen)"
+                     @keydown.escape.window="mobileOpen = false"
+                     @resize.window="if (window.innerWidth >= 1024) mobileOpen = false">
+                    <button type="button"
                             @click="mobileOpen = !mobileOpen"
-                            class="relative text-gray-700 hover:text-emerald-600 p-2 rounded-lg hover:bg-emerald-50 transition-all duration-300">
+                            :aria-expanded="mobileOpen"
+                            aria-controls="mobile-nav-panel"
+                            :aria-label="mobileOpen ? 'Close menu' : 'Open menu'"
+                            aria-label="Open menu"
+                            class="relative flex h-11 w-11 items-center justify-center rounded-xl text-forest-700 transition-colors hover:bg-forest-50 focus:outline-none focus:ring-2 focus:ring-forest-600/20">
                         @if(! empty($pendingLegalTitles))
                             <span class="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white"></span>
                         @endif
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                        </svg>
+                        <svg x-show="! mobileOpen" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        <svg x-show="mobileOpen" x-cloak class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
-                <div x-show="mobileOpen" 
-                    @click.away="mobileOpen = false"
-                    x-transition:enter="transition ease-out duration-200"
-                    x-transition:enter-start="opacity-0 transform scale-95"
-                    x-transition:enter-end="opacity-100 transform scale-100"
-                    x-transition:leave="transition ease-in duration-150"
-                    x-transition:leave-start="opacity-100 transform scale-100"
-                    x-transition:leave-end="opacity-0 transform scale-95"
-                    class="absolute top-full left-0 right-0 bg-white shadow-xl border-t border-gray-100">
-                    <div class="py-4 space-y-2">
-                        <a href="{{ route('home') }}" class="block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Home</a>
-                        <a href="{{ route('map') }}" class="block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Interactive Map</a>
-                        @foreach($navGroups as $navGroup)
-                            <p class="px-6 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-400">{{ $navGroup['label'] }}</p>
-                            @foreach($navGroup['items'] as $navItem)
-                                <a href="{{ $navItem['url'] }}" class="flex items-center justify-between px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">
-                                    <span>{{ $navItem['label'] }}</span>
-                                    @if(! empty($navItem['badge']))
-                                        <span class="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-700">{{ $navItem['badge'] }}</span>
-                                    @endif
-                                </a>
-                            @endforeach
-                        @endforeach
-                        <p class="px-6 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Local</p>
-                        <a href="{{ route('businesses.public.index') }}" class="block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Local Businesses</a>
-                        <a href="{{ route('towns.index') }}" class="block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Explore by Town</a>
 
-                        @guest
-                            <a href="{{ route('login') }}" class="block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Sign in</a>
-                            <a href="{{ route('register') }}" class="block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Create account</a>
-                        @endguest
+                    <template x-teleport="body">
+                        <div class="lg:hidden">
+                            <div x-show="mobileOpen" x-cloak
+                                 x-transition.opacity.duration.200ms
+                                 @click="mobileOpen = false"
+                                 class="fixed inset-x-0 top-20 bottom-0 z-40 bg-forest-900/40 backdrop-blur-[2px]"></div>
 
-                        @auth
-                            <div class="mt-2 px-6 py-3 border-t border-gray-100 flex items-center gap-3">
-                                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-forest-600 to-forest-800 text-white text-sm font-semibold overflow-hidden">
-                                    @if(auth()->user()->avatar_url)
-                                        <img src="{{ auth()->user()->avatar_url }}" alt="" class="h-full w-full object-cover">
-                                    @else
-                                        {{ auth()->user()->initials }}
-                                    @endif
-                                </span>
-                                <div class="min-w-0">
-                                    <p class="text-sm font-semibold text-gray-900 truncate">{{ auth()->user()->name }}</p>
-                                    <p class="text-xs text-gray-500 truncate">{{ auth()->user()->email }}</p>
+                            <div id="mobile-nav-panel" x-show="mobileOpen" x-cloak
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0 -translate-y-2"
+                                 x-transition:enter-end="opacity-100 translate-y-0"
+                                 x-transition:leave="transition ease-in duration-150"
+                                 x-transition:leave-start="opacity-100 translate-y-0"
+                                 x-transition:leave-end="opacity-0 -translate-y-2"
+                                 class="fixed inset-x-0 top-20 z-40 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-b-3xl border-t border-gray-100 bg-white shadow-2xl">
+                                <div class="flex flex-col gap-6 px-4 pt-4 pb-6">
+                                    @guest
+                                        <div class="grid grid-cols-2 gap-3">
+                                            <a href="{{ route('login') }}" class="flex items-center justify-center rounded-xl bg-forest-700 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-forest-800">Sign in</a>
+                                            <a href="{{ route('register') }}" class="flex items-center justify-center rounded-xl px-4 py-3 text-sm font-semibold text-forest-700 ring-1 ring-forest-200 transition-colors hover:bg-forest-50">Create account</a>
+                                        </div>
+                                    @endguest
+
+                                    @auth
+                                        <a href="{{ route('settings.profile') }}" class="flex items-center gap-3 rounded-2xl bg-forest-50 p-3 transition-colors hover:bg-forest-100">
+                                            <span class="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-forest-600 to-forest-800 text-sm font-semibold text-white">
+                                                @if(auth()->user()->avatar_url)
+                                                    <img src="{{ auth()->user()->avatar_url }}" alt="" class="h-full w-full object-cover">
+                                                @else
+                                                    {{ auth()->user()->initials }}
+                                                @endif
+                                            </span>
+                                            <span class="min-w-0 flex-1">
+                                                <span class="block truncate text-sm font-semibold text-gray-900">{{ auth()->user()->name }}</span>
+                                                <span class="block truncate text-xs text-gray-500">{{ auth()->user()->email }}</span>
+                                            </span>
+                                            <i class="fas fa-chevron-right text-xs text-gray-400" aria-hidden="true"></i>
+                                        </a>
+                                    @endauth
+
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <a href="{{ route('home') }}"
+                                           @if(request()->routeIs('home')) aria-current="page" @endif
+                                           class="flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-colors {{ request()->routeIs('home') ? 'bg-accent-50 text-accent-700 ring-1 ring-accent-200' : 'bg-gray-50 text-forest-700 ring-1 ring-gray-100 hover:bg-gray-100' }}">
+                                            <i class="fas fa-house" aria-hidden="true"></i>
+                                            <span>Home</span>
+                                        </a>
+                                        <a href="{{ route('map') }}"
+                                           class="flex items-center justify-center gap-2 rounded-xl bg-accent-500 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-95">
+                                            <i class="fas fa-map-location-dot" aria-hidden="true"></i>
+                                            <span>Interactive Map</span>
+                                        </a>
+                                    </div>
+
+                                    @foreach([...$navGroups, $navLocalGroup] as $navGroup)
+                                        <section class="flex flex-col gap-2">
+                                            <h3 class="px-1 text-[11px] font-semibold uppercase tracking-wider text-gray-400">{{ $navGroup['label'] }}</h3>
+                                            <div class="grid grid-cols-2 gap-2">
+                                                @foreach($navGroup['items'] as $navItem)
+                                                    <a href="{{ $navItem['url'] }}"
+                                                       @if($navItem['active']) aria-current="page" @endif
+                                                       class="relative flex min-h-[3.5rem] items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium leading-tight transition-colors {{ $navItem['active'] ? 'bg-accent-50 text-accent-700 ring-1 ring-accent-200' : 'bg-gray-50 text-forest-700 ring-1 ring-gray-100 hover:bg-gray-100' }}">
+                                                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-sm shadow-sm {{ $navItem['active'] ? 'text-accent-600' : 'text-forest-600' }}">
+                                                            <i class="fas {{ $navItem['icon'] }}" aria-hidden="true"></i>
+                                                        </span>
+                                                        <span>{{ $navItem['label'] }}</span>
+                                                        @if(! empty($navItem['badge']))
+                                                            <span class="absolute -top-1.5 right-2 rounded-full bg-red-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow-sm">{{ $navItem['badge'] }}</span>
+                                                        @endif
+                                                    </a>
+                                                @endforeach
+                                            </div>
+                                        </section>
+                                    @endforeach
+
+                                    @auth
+                                        <section class="flex flex-col gap-1 border-t border-gray-100 pt-4">
+                                            @if(! empty($pendingLegalTitles))
+                                                @include('legal._account_notice', ['class' => 'flex items-start gap-3 rounded-xl px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors'])
+                                            @endif
+                                            @if(subscriptions_enabled())
+                                                @if(auth()->user()->hasActiveProEntitlement())
+                                                    <a href="{{ route('pro.portal') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-accent-700 transition-colors hover:bg-accent-50">
+                                                        <i class="fas fa-star w-4 text-center" aria-hidden="true"></i>
+                                                        Manage subscription
+                                                    </a>
+                                                @else
+                                                    <button type="button" onclick="window.xsShowProModal()" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-accent-600 transition-colors hover:bg-accent-50">
+                                                        <i class="fas fa-star w-4 text-center" aria-hidden="true"></i>
+                                                        Go Pro
+                                                    </button>
+                                                @endif
+                                            @endif
+                                            <a href="{{ route('settings.profile') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50">
+                                                <i class="fas fa-gear w-4 text-center text-gray-400" aria-hidden="true"></i>
+                                                Settings
+                                            </a>
+                                            <form method="POST" action="{{ route('logout') }}">
+                                                @csrf
+                                                <button type="submit" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50">
+                                                    <i class="fas fa-arrow-right-from-bracket w-4 text-center text-gray-400" aria-hidden="true"></i>
+                                                    Log out
+                                                </button>
+                                            </form>
+                                        </section>
+                                    @endauth
                                 </div>
                             </div>
-                            @if(! empty($pendingLegalTitles))
-                                @include('legal._account_notice', ['class' => 'flex items-start gap-3 px-6 py-3 text-gray-700 hover:bg-emerald-50 transition-colors'])
-                            @endif
-                            @if(subscriptions_enabled())
-                                @if(auth()->user()->hasActiveProEntitlement())
-                                    <a href="{{ route('pro.portal') }}" class="block px-6 py-3 font-medium text-accent-700 transition-colors">
-                                        ★ Manage subscription
-                                    </a>
-                                @else
-                                    <button type="button" onclick="window.xsShowProModal()" class="w-full text-left block px-6 py-3 font-medium text-accent-600 hover:bg-emerald-50 transition-colors">
-                                        Go Pro
-                                    </button>
-                                @endif
-                            @endif
-                            <a href="{{ route('settings.profile') }}" class="block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Settings</a>
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" class="w-full text-left block px-6 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 font-medium transition-colors">Log out</button>
-                            </form>
-                        @endauth
-                    </div>
+                        </div>
+                    </template>
                 </div>
             </div>
         </div>

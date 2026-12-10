@@ -55,12 +55,12 @@
             document.body.style.overflow = state ? 'hidden' : '';
             /* No x-trap here: @alpinejs/focus is not installed. Moving focus in
                and back out covers the common path without the dependency. */
-            this.$nextTick(() => (state ? this.$refs.closeButton : this.$refs.openButton)?.focus());
+            this.$nextTick(() => document.getElementById(state ? '{{ $sheetId }}-close' : '{{ $sheetId }}-open')?.focus());
         }
      }"
      @keydown.escape.window="open && toggle(false)">
 
-    <form method="GET" action="{{ $action }}">
+    <form method="GET" action="{{ $action }}" id="{{ $sheetId }}-form">
 
         {{-- Compact bar: search plus one button. Replaces a stack of selects
              that ran to roughly 550px on a phone. --}}
@@ -77,7 +77,7 @@
             </div>
 
             <button type="button"
-                    x-ref="openButton"
+                    id="{{ $sheetId }}-open"
                     @click="toggle(true)"
                     :aria-expanded="open"
                     aria-controls="{{ $sheetId }}"
@@ -134,9 +134,10 @@
                 @if(blank($filter['value'])) disabled @endif>
         @endforeach
 
-        {{-- The sheet lives inside the form, so its selects submit with the
-             search field above. Fixed positioning does not break that: form
-             association follows the DOM tree, not the layout. --}}
+        {{-- The sheet is teleported to <body>: on iOS (WebKit) a fixed overlay inside
+             the hero is clipped to the hero's box while a Mapbox canvas is in it.
+             Out of the form's DOM tree, its fields join the form via form="". --}}
+        <template x-teleport="body">
         <div id="{{ $sheetId }}"
              class="filter-sheet"
              :class="open && 'is-open'"
@@ -152,7 +153,7 @@
                 <header class="flex items-center justify-between gap-4 px-5 py-4 border-b border-gray-100 flex-shrink-0">
                     <h2 id="{{ $sheetId }}-title" class="text-lg font-bold text-gray-900">Filters</h2>
                     <button type="button"
-                            x-ref="closeButton"
+                            id="{{ $sheetId }}-close"
                             @click="toggle(false)"
                             class="filter-sheet-close"
                             aria-label="Close filters">
@@ -168,7 +169,7 @@
                             <label for="filter-{{ $filter['name'] }}" class="block text-sm font-semibold text-gray-700 mb-1.5">
                                 {{ $filter['label'] }}
                             </label>
-                            <select name="{{ $filter['name'] }}" id="filter-{{ $filter['name'] }}" class="filter-sheet-select">
+                            <select name="{{ $filter['name'] }}" id="filter-{{ $filter['name'] }}" form="{{ $sheetId }}-form" class="filter-sheet-select">
                                 <option value="">{{ $filter['placeholder'] }}</option>
                                 @foreach($filter['options'] as $optionValue => $optionLabel)
                                     <option value="{{ $optionValue }}" @selected((string) $filter['value'] === (string) $optionValue)>
@@ -182,9 +183,10 @@
 
                 <footer class="flex gap-3 px-5 py-4 border-t border-gray-100 flex-shrink-0">
                     <a href="{{ $action }}" class="filter-sheet-clear">Clear all</a>
-                    <button type="submit" class="filter-sheet-apply">{{ $submitLabel }}</button>
+                    <button type="submit" form="{{ $sheetId }}-form" class="filter-sheet-apply">{{ $submitLabel }}</button>
                 </footer>
             </div>
         </div>
+        </template>
     </form>
 </div>

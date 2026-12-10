@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\LightsContest;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -61,7 +62,8 @@ class PublicNavigationTest extends TestCase
 
     public function test_active_page_marks_its_dropdown_item_as_current(): void
     {
-        $this->get(route('home'))->assertDontSee('aria-current="page"', false);
+        $homeHtml = $this->get(route('home'))->getContent();
+        $this->assertSame(1, substr_count($homeHtml, 'aria-current="page"'), 'Only the mobile Home tile should be current on the home page.');
 
         $this->get(route('trails.index'))
             ->assertOk()
@@ -77,5 +79,42 @@ class PublicNavigationTest extends TestCase
         $this->get(route('trail-networks.index', ['type' => 'mountain_biking']))
             ->assertOk()
             ->assertSeeInOrder([e(route('trail-networks.index', ['type' => 'mountain_biking'])), 'aria-current="page"', 'Mountain Bike Trails'], false);
+    }
+
+    public function test_mobile_panel_offers_sign_in_and_all_sections_to_guests(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('aria-controls="mobile-nav-panel"', false)
+            ->assertSeeInOrder([
+                'id="mobile-nav-panel"',
+                route('login'),
+                route('register'),
+                route('home'),
+                route('map'),
+                'Xplore',
+                'fa-person-hiking',
+                'Things to Do',
+                'Local',
+                route('businesses.public.index'),
+                route('towns.index'),
+            ], false);
+    }
+
+    public function test_mobile_panel_shows_account_card_and_actions_to_signed_in_users(): void
+    {
+        $user = User::factory()->create(['name' => 'Trail Walker']);
+
+        $this->actingAs($user)
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSeeInOrder([
+                'id="mobile-nav-panel"',
+                'Trail Walker',
+                route('map'),
+                'Local',
+                route('settings.profile'),
+                route('logout'),
+            ], false);
     }
 }

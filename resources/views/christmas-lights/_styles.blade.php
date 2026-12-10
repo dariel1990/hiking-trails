@@ -29,12 +29,12 @@
     .lights-card:hover { transform: translateY(-2px); box-shadow: 0 18px 40px -18px rgb(15 61 46 / 0.35); }
     .lights-card.is-voted {
         border-color: var(--xmas-gold);
-        box-shadow: 0 0 0 3px rgb(212 160 23 / 0.35), 0 18px 45px -15px rgb(212 160 23 / 0.55);
+        box-shadow: 0 0 0 3px rgb(232 123 53 / 0.35), 0 18px 45px -15px rgb(232 123 53 / 0.55);
     }
     .lights-card.is-highlighted { animation: lights-pulse 1.4s ease-out 2; }
     @keyframes lights-pulse {
-        0% { box-shadow: 0 0 0 0 rgb(212 160 23 / 0.7); }
-        100% { box-shadow: 0 0 0 18px rgb(212 160 23 / 0); }
+        0% { box-shadow: 0 0 0 0 rgb(232 123 53 / 0.7); }
+        100% { box-shadow: 0 0 0 18px rgb(232 123 53 / 0); }
     }
 
     .lights-number {
@@ -45,21 +45,23 @@
 
     .lights-vote-btn { background: var(--tour-primary); color: var(--event-on-accent); }
     .lights-vote-btn:hover:not(:disabled) { background: var(--tour-primary-dark); }
-    .lights-vote-btn.is-voted { background: var(--xmas-gold); color: var(--xmas-evergreen); }
-    .lights-vote-btn.is-voted:hover:not(:disabled) { background: #E8B520; color: var(--xmas-evergreen); }
+    .lights-vote-btn.is-voted { background: var(--xmas-gold); color: #fff; }
+    .lights-vote-btn.is-voted:hover:not(:disabled) { background: #D96A24; color: #fff; }
     .lights-vote-btn:disabled { opacity: .55; cursor: not-allowed; }
 
     /* Map pins: glowing gold bulbs with the entry number. */
-    .lights-marker {
+    /* Mapbox positions the outer element with transform; style and scale only the inner dot. */
+    .lights-marker { padding: 0; border: 0; background: none; cursor: pointer; }
+    .lights-marker-dot {
         width: 34px; height: 34px; border-radius: 9999px;
         display: flex; align-items: center; justify-content: center;
-        background: var(--xmas-gold); color: var(--xmas-evergreen);
+        background: var(--xmas-gold); color: #fff;
         font-weight: 800; font-size: 14px; border: 2px solid #fff;
-        box-shadow: 0 0 0 4px rgb(212 160 23 / 0.35), 0 0 22px 6px rgb(255 214 102 / 0.65);
-        cursor: pointer; transition: transform .15s ease;
+        box-shadow: 0 0 0 4px rgb(232 123 53 / 0.35), 0 0 22px 6px rgb(251 146 60 / 0.6);
+        transition: transform .15s ease;
     }
-    .lights-marker:hover, .lights-marker.is-voted { transform: scale(1.15); }
-    .lights-marker.is-voted { background: var(--tour-primary); color: var(--event-on-accent); }
+    .lights-marker:hover .lights-marker-dot, .lights-marker.is-voted .lights-marker-dot { transform: scale(1.15); }
+    .lights-marker.is-voted .lights-marker-dot { background: var(--tour-primary); color: var(--event-on-accent); }
     .lights-map .mapboxgl-popup-content { border-radius: 14px; padding: 0; overflow: hidden; box-shadow: 0 12px 30px -10px rgb(0 0 0 / .35); }
 
     /* Podium */
@@ -67,7 +69,7 @@
     .lights-medal-2 { background: linear-gradient(135deg, #E5E7EB, #9CA3AF); color: #1F2937; }
     .lights-medal-3 { background: linear-gradient(135deg, #E8B48A, #B87333); color: #3A1F0B; }
 
-    .lights-countdown-cell { background: rgb(11 46 34 / 0.75); border: 1px solid rgb(212 160 23 / 0.45); }
+    .lights-countdown-cell { background: rgb(11 46 34 / 0.75); border: 1px solid rgb(232 123 53 / 0.45); }
 
     @media (prefers-reduced-motion: reduce) {
         .lights-card, .lights-card:hover { transition: none; transform: none; }

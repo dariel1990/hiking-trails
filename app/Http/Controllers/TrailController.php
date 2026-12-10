@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityType;
+use App\Models\LightsContest;
 use App\Models\Town;
 use App\Models\Trail;
 use App\Models\TrailNetwork;
@@ -85,7 +86,25 @@ class TrailController extends Controller
 
         $towns = Town::active()->ordered()->get();
 
-        return view('home', compact('featuredTrails', 'recentTrails', 'stats', 'activities', 'mapboxToken', 'towns'));
+        $lightsContest = $this->homeLightsContest();
+
+        return view('home', compact('featuredTrails', 'recentTrails', 'stats', 'activities', 'mapboxToken', 'towns', 'lightsContest'));
+    }
+
+    /**
+     * The Christmas Lights Contest to promote on the home page, with its active
+     * entries and photos. Hidden a month after voting closes so last year's
+     * contest doesn't linger.
+     */
+    private function homeLightsContest(): ?LightsContest
+    {
+        $contest = LightsContest::current();
+
+        if (! $contest || $contest->voting_ends_at->lt(now()->subDays(30))) {
+            return null;
+        }
+
+        return $contest->load(['entries' => fn ($query) => $query->active()->with('photos')]);
     }
 
     /**

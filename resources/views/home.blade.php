@@ -4,37 +4,30 @@
 
 @section('content')
 <!-- Hero Section with XploreSmithers-inspired messaging -->
-<section class="relative min-h-screen flex items-center justify-center hero-gradient overflow-hidden">
-    <!-- Background Map -->
-    <div id="hero-map" class="absolute inset-0 z-10 opacity-40"></div>
-    
-    <!-- Animated Background Pattern -->
-    <div class="absolute inset-0 bg-pattern-mountains z-15"></div>
-    
-    <!-- Enhanced Overlay for better text visibility -->
-    <div class="absolute inset-0 bg-black bg-opacity-50 z-20"></div>
-    
+<section class="relative min-h-[calc(100vh-5rem)] flex items-center justify-center bg-forest-900 overflow-hidden">
+    @include('partials.hero-map-background')
+
     <!-- Content - Properly centered -->
-    <div class="relative z-30 text-center text-white max-w-6xl mx-auto px-4 flex flex-col justify-center min-h-screen py-20">
+    <div class="relative z-30 text-center text-white max-w-6xl mx-auto px-4 flex flex-col justify-center py-12 md:py-16">
         <!-- Badge -->
-        <div class="mb-8 fade-in">
+        <div class="mb-6 fade-in">
             <span class="inline-flex items-center px-6 py-3 bg-white/30 backdrop-blur-sm rounded-full text-white text-sm font-semibold border border-white/40 shadow-lg">
                 🌲 Discover Ethical Adventures
             </span>
         </div>
         
         <!-- Main Headline -->
-        <div class="slide-in-up mb-8">
+        <div class="slide-in-up mb-6">
             <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold leading-tight">
                 <span class="text-white text-shadow-lg">Be The Story.</span><br>
-                <span class="bg-gradient-to-r from-emerald-300 via-sand-200 to-accent-300 bg-clip-text text-transparent">
+                <span class="text-accent-500 text-shadow-lg">
                     Explore Responsibly.
                 </span>
             </h1>
         </div>
         
         <!-- Subtitle with better visibility -->
-        <div class="slide-in-up mb-10" style="animation-delay: 0.2s;">
+        <div class="slide-in-up mb-8" style="animation-delay: 0.2s;">
             <p class="text-large md:text-xl lg:text-2xl text-white leading-relaxed max-w-4xl mx-auto text-shadow-md">
                 Discover amazing hiking trails while promoting respectful, sustainable tourism that supports
                 local communities and the natural environment.
@@ -44,30 +37,30 @@
         @include('partials.app-promo-banner')
 
         <!-- CTA Buttons -->
-        <div class="scale-in mb-16 px-4" style="animation-delay: 0.6s; width: 100vw; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);">
-            <div class="max-w-sm sm:max-w-none mx-auto flex justify-center mb-4">
-                <a href="#trails" class="btn-primary w-full sm:w-auto text-center text-lg px-10 py-4 hover-glow shadow-xl">
+        <div class="scale-in mb-10 px-4" style="animation-delay: 0.6s; width: 100vw; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);">
+            <div class="max-w-sm sm:max-w-none mx-auto flex justify-center mb-5">
+                <a href="#trails" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-accent-500 hover:bg-accent-600 text-white font-semibold text-lg px-10 py-4 rounded-full shadow-xl shadow-accent-900/30 transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-forest-900">
                     🗺️ Explore Trails
                 </a>
             </div>
-            <div class="max-w-sm sm:max-w-6xl mx-auto flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4">
-                <a href="{{ route('map') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-gray-900 border-2 border-white/70 text-white font-semibold py-4 px-8 rounded-full transition-all duration-300 text-lg shadow-lg backdrop-blur-sm">
+            <div class="max-w-sm sm:max-w-6xl mx-auto flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
+                <a href="{{ route('map') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-forest-900 border border-white/40 text-white font-medium py-2.5 px-5 rounded-full transition-colors duration-200 text-base backdrop-blur-sm">
                     📍 Interactive Map
                 </a>
-                <a href="{{ route('trail-networks.index', ['type' => 'ski']) }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-gray-900 border-2 border-white/70 text-white font-semibold py-4 px-8 rounded-full transition-all duration-300 text-lg shadow-lg backdrop-blur-sm">
+                <a href="{{ route('trail-networks.index', ['type' => 'ski']) }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-forest-900 border border-white/40 text-white font-medium py-2.5 px-5 rounded-full transition-colors duration-200 text-base backdrop-blur-sm">
                     ⛷️ Ski Trails
                 </a>
-                <a href="{{ route('trail-networks.index', ['type' => 'mountain_biking']) }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-gray-900 border-2 border-white/70 text-white font-semibold py-4 px-8 rounded-full transition-all duration-300 text-lg shadow-lg backdrop-blur-sm">
+                <a href="{{ route('trail-networks.index', ['type' => 'mountain_biking']) }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-forest-900 border border-white/40 text-white font-medium py-2.5 px-5 rounded-full transition-colors duration-200 text-base backdrop-blur-sm">
                     🚵 Mountain Bike Trails
                 </a>
-                <a href="{{ route('tours.index') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-gray-900 border-2 border-white/70 text-white font-semibold py-4 px-8 rounded-full transition-all duration-300 text-lg shadow-lg backdrop-blur-sm">
+                <a href="{{ route('tours.index') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-forest-900 border border-white/40 text-white font-medium py-2.5 px-5 rounded-full transition-colors duration-200 text-base backdrop-blur-sm">
                     🧭 Tours
                 </a>
-                <a href="{{ route('local-events.index') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-gray-900 border-2 border-white/70 text-white font-semibold py-4 px-8 rounded-full transition-all duration-300 text-lg shadow-lg backdrop-blur-sm">
+                <a href="{{ route('local-events.index') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-forest-900 border border-white/40 text-white font-medium py-2.5 px-5 rounded-full transition-colors duration-200 text-base backdrop-blur-sm">
                     🎉 Events
                 </a>
                 @if($shopUrl = setting('shop_url'))
-                    <a href="{{ $shopUrl }}" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-gray-900 border-2 border-white/70 text-white font-semibold py-4 px-8 rounded-full transition-all duration-300 text-lg shadow-lg backdrop-blur-sm">
+                    <a href="{{ $shopUrl }}" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-forest-900 border border-white/40 text-white font-medium py-2.5 px-5 rounded-full transition-colors duration-200 text-base backdrop-blur-sm">
                         🛍️ Shop
                     </a>
                 @endif
@@ -91,8 +84,14 @@
                 ['name' => 'distance', 'label' => 'Distance', 'placeholder' => 'Any distance', 'options' => \App\Models\Trail::getDistanceRanges()],
             ]"
         />
+
+        @include('partials.santa-button')
     </div>
 </section>
+
+@if($lightsContest)
+    @include('christmas-lights._home-promo')
+@endif
 
 <!-- Values Section - XploreSmithers inspired -->
 <section class="section bg-white">
@@ -175,16 +174,12 @@
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-14">
                 @foreach($hikingTrails as $trail)
                 @php
-                    $featuredUrl = $trail->featured_media_url;
-                    if (!$featuredUrl) {
-                        $firstPhoto = $trail->trailMedia->where('media_type', 'photo')->first();
-                        $featuredUrl = $firstPhoto ? $firstPhoto->getThumbnail() ?? $firstPhoto->getUrl() : null;
-                    }
+                    $featuredUrl = $trail->cardImageUrl();
                 @endphp
                 <div class="trail-card group hover-lift">
                     <div class="trail-card-image group-hover:scale-105 transition-transform duration-500" onclick="window.location.href='{{ $trail->publicUrl() }}'">
                         @if($featuredUrl)
-                            <img src="{{ $featuredUrl }}" alt="{{ $trail->name }}" class="w-full h-full object-cover">
+                            <img src="{{ $featuredUrl }}" alt="{{ $trail->name }}" class="w-full h-full object-cover" loading="lazy" decoding="async">
                         @else
                             <div class="absolute inset-0 flex items-center justify-center">
                                 <img src="{{ asset('images/no-image.png') }}" alt="Trail Finder Logo" class="w-24 h-24 object-contain">
@@ -267,16 +262,12 @@
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                 @foreach($fishingLakes as $trail)
                 @php
-                    $featuredUrl = $trail->featured_media_url;
-                    if (!$featuredUrl) {
-                        $firstPhoto = $trail->trailMedia->where('media_type', 'photo')->first();
-                        $featuredUrl = $firstPhoto ? $firstPhoto->getThumbnail() ?? $firstPhoto->getUrl() : null;
-                    }
+                    $featuredUrl = $trail->cardImageUrl();
                 @endphp
                 <div class="trail-card group hover-lift">
                     <div class="trail-card-image group-hover:scale-105 transition-transform duration-500" onclick="window.location.href='{{ $trail->publicUrl() }}'">
                         @if($featuredUrl)
-                            <img src="{{ $featuredUrl }}" alt="{{ $trail->name }}" class="w-full h-full object-cover">
+                            <img src="{{ $featuredUrl }}" alt="{{ $trail->name }}" class="w-full h-full object-cover" loading="lazy" decoding="async">
                         @else
                             <div class="absolute inset-0 flex items-center justify-center">
                                 <img src="{{ asset('images/no-image.png') }}" alt="Trail Finder Logo" class="w-24 h-24 object-contain">
@@ -785,47 +776,8 @@
         animation: pulse 2s ease-in-out infinite;
     }
 </style>
-<link href="https://api.mapbox.com/mapbox-gl-js/v3.10.0/mapbox-gl.css" rel="stylesheet" />
-<script src="https://api.mapbox.com/mapbox-gl-js/v3.10.0/mapbox-gl.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Decorative hero map (non-interactive background)
-        mapboxgl.accessToken = '{{ $mapboxToken }}';
-        const heroMap = new mapboxgl.Map({
-            container: 'hero-map',
-            style: 'mapbox://styles/mapbox/outdoors-v12',
-            center: @js([(float) setting('map_default_lng'), (float) setting('map_default_lat')]), // [lng, lat]
-            zoom: {{ (int) setting('home_map_zoom') }},
-            interactive: false,
-            attributionControl: false,
-        });
-
-        // Add featured trail markers with custom styling
-        const trails = @json($featuredTrails);
-        heroMap.on('load', () => {
-            trails.forEach((trail, index) => {
-                if (!trail.start_coordinates) { return; }
-
-                const el = document.createElement('div');
-                el.className = 'custom-marker';
-                el.innerHTML = `<div class="bg-emerald-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm shadow-lg border-2 border-white">${index + 1}</div>`;
-
-                const popup = new mapboxgl.Popup({ offset: 18 }).setHTML(`
-                    <div class="text-center">
-                        <strong class="text-emerald-600">${trail.name}</strong><br>
-                        <span class="text-gray-600">${trail.distance_km} km • Difficulty ${trail.difficulty_level}/5</span><br>
-                        <a href="${window.trailUrl(trail)}" class="text-emerald-600 hover:text-emerald-700 font-medium text-sm">View Details →</a>
-                    </div>
-                `);
-
-                // start_coordinates is [lat, lng]; Mapbox expects [lng, lat]
-                new mapboxgl.Marker({ element: el })
-                    .setLngLat([trail.start_coordinates[1], trail.start_coordinates[0]])
-                    .setPopup(popup)
-                    .addTo(heroMap);
-            });
-        });
-
         // Smooth scroll functionality
         document.querySelector('a[href="#trails"]').addEventListener('click', function(e) {
             e.preventDefault();

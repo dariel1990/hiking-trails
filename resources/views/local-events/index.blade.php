@@ -9,38 +9,19 @@
     .tour-card:hover .tour-card-img { transform: scale(1.06); }
     .tour-card { transition: box-shadow 0.2s ease, transform 0.2s ease; }
     .tour-card:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(0,0,0,0.12); }
-
-    .events-hero { background: linear-gradient(160deg, #0F1B2D 0%, #13283f 45%, #1E5B3A 100%); }
-    .events-snow {
-        position: absolute; inset: 0; pointer-events: none;
-        background-image:
-            radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.9) 50%, transparent 51%),
-            radial-gradient(2px 2px at 120px 80px, rgba(255,255,255,0.8) 50%, transparent 51%),
-            radial-gradient(3px 3px at 60px 140px, rgba(255,255,255,0.7) 50%, transparent 51%),
-            radial-gradient(2px 2px at 170px 170px, rgba(255,255,255,0.85) 50%, transparent 51%);
-        background-size: 200px 200px;
-        animation: events-snowfall 16s linear infinite;
-        opacity: 0.7;
-    }
-    @keyframes events-snowfall {
-        from { background-position: 0 0; }
-        to { background-position: 40px 600px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-        .events-snow { animation: none; }
-    }
 </style>
 @endpush
 
 @section('content')
 
 <!-- Hero -->
-<section class="events-hero relative flex items-center justify-center overflow-hidden">
-    <div class="events-snow" aria-hidden="true"></div>
+<section class="relative flex items-center justify-center bg-forest-900 overflow-hidden">
+    @include('partials.hero-map-background')
+    @include('christmas-lights._snowfall', ['layer' => 'z-20'])
 
-    <div class="relative z-10 text-center text-white max-w-6xl mx-auto px-4 flex flex-col justify-center py-20 pt-32">
+    <div class="relative z-30 text-center text-white max-w-6xl mx-auto px-4 flex flex-col justify-center py-20 pt-32">
         <div class="mb-8">
-            <span class="inline-flex items-center gap-2 px-6 py-3 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm font-semibold border border-white/30 shadow-lg">
+            <span data-snow-ledge class="inline-flex items-center gap-2 px-6 py-3 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm font-semibold border border-white/30 shadow-lg">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 {{ $totalCount }} Upcoming Event{{ $totalCount !== 1 ? 's' : '' }}
             </span>
@@ -48,12 +29,14 @@
 
         <h1 class="text-5xl md:text-7xl font-bold leading-tight mb-8">
             <span class="text-white">Events in</span><br>
-            <span class="bg-gradient-to-r from-red-300 via-sand-200 to-emerald-300 bg-clip-text text-transparent">Smithers</span>
+            <span class="text-accent-500 text-shadow-lg">Smithers</span>
         </h1>
 
         <p class="text-xl md:text-2xl text-white/80 leading-relaxed max-w-3xl mx-auto">
             Find what's happening around town — every activity on the map, with times, places and details.
         </p>
+
+        @include('partials.santa-button')
     </div>
 </section>
 

@@ -3,7 +3,8 @@
     @include('christmas-lights._string-lights')
     @include('christmas-lights._snowfall')
 
-    <div class="relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-20 md:pb-28 md:pt-24">
+    {{-- Not pt-20: the Android app's WebView zeroes .pt-20 to drop the site header gap. --}}
+    <div class="relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-[5rem] md:pb-28 md:pt-24">
         <div class="mx-auto max-w-3xl text-center">
             <p class="event-eyebrow text-xs font-bold uppercase tracking-[0.25em]">{{ setting('site_name') }} presents</p>
             <h1 class="mt-3 text-5xl leading-tight md:text-7xl" style="color: #fff; text-shadow: 0 0 28px rgb(255 214 102 / .45);">
@@ -17,11 +18,11 @@
                 @switch($status)
                     @case('upcoming')
                         <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold text-white ring-1 ring-white/25">
-                            <span class="h-2 w-2 rounded-full bg-amber-300"></span> Voting opens soon
+                            <span class="h-2 w-2 rounded-full bg-accent-300"></span> Voting opens soon
                         </span>
                         @break
                     @case('open')
-                        <span class="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold" style="background: var(--xmas-gold); color: var(--xmas-evergreen);">
+                        <span class="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold" style="background: var(--xmas-gold); color: #fff;">
                             <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-600 opacity-75"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-red-600"></span></span>
                             Voting is open
                         </span>
@@ -53,7 +54,7 @@
             @endif
 
             <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                <a href="#entries" class="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-semibold shadow-lg transition hover:brightness-110" style="background: var(--xmas-gold); color: var(--xmas-evergreen);">
+                <a href="#entries" class="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-semibold shadow-lg transition hover:brightness-110" style="background: var(--xmas-gold); color: #fff;">
                     {{ $status === 'open' ? 'See the houses & vote' : 'See the houses' }}
                 </a>
                 @if($mapPins->isNotEmpty())
@@ -73,7 +74,7 @@
                     ['Vote', 'Pick your one favourite. You can change it until voting closes.'],
                 ] as $i => [$stepTitle, $stepText])
                     <li class="rounded-2xl bg-[#0B2E22]/80 p-5 ring-1 ring-white/20 backdrop-blur-sm" data-snow-ledge>
-                        <span class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold" style="background: var(--xmas-gold); color: var(--xmas-evergreen);">{{ $i + 1 }}</span>
+                        <span class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold" style="background: var(--xmas-gold); color: #fff;">{{ $i + 1 }}</span>
                         <p class="mt-3 text-base font-semibold text-white">{{ $stepTitle }}</p>
                         <p class="mt-1 text-sm leading-relaxed text-white/85">{{ $stepText }}</p>
                     </li>

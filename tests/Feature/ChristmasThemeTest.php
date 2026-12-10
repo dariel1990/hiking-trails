@@ -127,8 +127,8 @@ class ChristmasThemeTest extends TestCase
             ->assertSee('data-theme="christmas"', false)
             ->assertSee('Mountains+of+Christmas', false)
             ->assertSee('event-title-festive', false)
-            ->assertSee('xmas-bulbs-a', false)
-            ->assertSee('class="xmas-snow', false)
+            ->assertSee('class="lights-string', false)
+            ->assertSee('class="lights-snowfall', false)
             ->assertSee('Merry Christmas!')
             ->assertSee('Happy holidays from all of us at');
     }
@@ -143,8 +143,8 @@ class ChristmasThemeTest extends TestCase
             ->assertOk()
             ->assertSee('data-theme="standard"', false)
             ->assertDontSee('Mountains+of+Christmas', false)
-            ->assertDontSee('xmas-bulbs-a', false)
-            ->assertDontSee('xmas-snow', false)
+            ->assertDontSee('lights-string', false)
+            ->assertDontSee('lights-snowfall', false)
             ->assertDontSee('Merry Christmas!');
     }
 }

@@ -86,6 +86,58 @@ class ChristmasLightsContestTest extends TestCase
         $this->get(route('home'))->assertSee(route('christmas-lights'));
     }
 
+    public function test_hero_spacing_survives_the_app_webview_removing_pt_20(): void
+    {
+        LightsContest::factory()->create();
+
+        $html = $this->get(route('christmas-lights'))->assertOk()->getContent();
+        $hero = substr($html, strpos($html, 'class="lights-hero'));
+        $hero = substr($hero, 0, strpos($hero, '</section>'));
+
+        $this->assertStringContainsString('pt-[5rem]', $hero);
+        $this->assertDoesNotMatchRegularExpression('/class="[^"]*(?<![\w:-])(pt|mt)-20(?![\w-])/', $hero);
+    }
+
+    public function test_home_page_promotes_an_open_contest_after_the_hero(): void
+    {
+        $contest = LightsContest::factory()->create(['title' => 'Smithers Lights Showdown']);
+        LightsContestEntry::factory()->for($contest, 'contest')->withPhotos(1)->count(2)->create();
+        LightsContestEntry::factory()->for($contest, 'contest')->inactive()->create();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('id="home-lights-title"', false)
+            ->assertSee('Smithers Lights Showdown')
+            ->assertSee('Voting is open')
+            ->assertSee('See the houses &amp; vote', false)
+            ->assertSee('2 houses in the running')
+            ->assertSeeInOrder(['home-lights-title', 'Values Before Business'], false);
+    }
+
+    public function test_home_page_has_no_promo_without_a_published_contest(): void
+    {
+        LightsContest::factory()->unpublished()->create();
+
+        $this->get(route('home'))->assertOk()->assertDontSee('home-lights-title', false);
+    }
+
+    public function test_home_promo_announces_winners_once_results_are_published(): void
+    {
+        LightsContest::factory()->ended()->resultsPublished()->create();
+
+        $this->get(route('home'))->assertSee('And the winners are…')->assertSee('See the winners');
+    }
+
+    public function test_home_promo_is_hidden_a_month_after_voting_closes(): void
+    {
+        LightsContest::factory()->create([
+            'voting_starts_at' => now()->subDays(60),
+            'voting_ends_at' => now()->subDays(31),
+        ]);
+
+        $this->get(route('home'))->assertOk()->assertDontSee('home-lights-title', false);
+    }
+
     public function test_guest_is_asked_to_sign_in_and_cannot_vote(): void
     {
         $contest = LightsContest::factory()->create();

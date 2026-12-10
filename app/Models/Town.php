@@ -115,11 +115,15 @@ class Town extends Model
     }
 
     /**
-     * Whether the branded "Xplore [Town]" page is live for visitors.
+     * Whether the branded "Xplore [Town]" page is live for visitors. The
+     * towns.xplore_pages_enabled switch turns every town's page off at once.
      */
     public function hasBrandedPage(): bool
     {
-        return $this->is_active && $this->branding_enabled && filled($this->landing_path);
+        return config('towns.xplore_pages_enabled')
+            && $this->is_active
+            && $this->branding_enabled
+            && filled($this->landing_path);
     }
 
     public function landingUrl(): ?string

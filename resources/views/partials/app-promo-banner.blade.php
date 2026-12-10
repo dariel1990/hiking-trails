@@ -8,10 +8,13 @@
     $appStoreUrl = config('services.ios_app.app_store_url');
     $playStoreUrl = config('services.android_app.play_store_url');
 
-    // Falls back to the older Play-era artwork until the dual-store poster is uploaded.
-    $promoImage = file_exists(public_path('images/xplore-smithers-app-promo.png'))
-        ? 'images/xplore-smithers-app-promo.png'
-        : 'images/explore-more-promo.jpeg';
+    // Shown at 96–128px: a 256px WebP (~17 KB) of the dual-store poster, then the full PNG,
+    // then the older Play-era artwork until the dual-store poster is uploaded.
+    $promoImage = collect([
+        'images/xplore-smithers-app-promo.webp',
+        'images/xplore-smithers-app-promo.png',
+        'images/explore-more-promo.jpeg',
+    ])->first(fn ($path) => file_exists(public_path($path)));
 @endphp
 @if(($showAppStore || $showPlayStore) && ! $isInNativeApp)
 <!-- Mobile App Promo (hero) -->
@@ -19,7 +22,8 @@
     <img src="{{ asset($promoImage) }}"
          alt=""
          class="flex-shrink-0 w-24 md:w-32 h-auto rounded-xl shadow-2xl ring-1 ring-white/40"
-         loading="lazy">
+         width="256" height="342"
+         loading="lazy" decoding="async">
     <div class="text-center md:text-left">
         <p class="text-emerald-200 text-xs md:text-sm font-semibold uppercase tracking-[0.18em] mb-2">
             Now available

@@ -31,6 +31,9 @@ class EventAccentColorSettingTest extends TestCase
             'event_page_layout' => 'premium',
             'event_accent_color' => '#2C5F5D',
             'event_christmas_accent_color' => '#B3202A',
+            'santa_gallery_label' => 'Photos with Santa',
+            'santa_gallery_pending_message' => 'Coming soon!',
+            'santa_gallery_app_message' => 'Get the app!',
         ], $overrides);
     }
 

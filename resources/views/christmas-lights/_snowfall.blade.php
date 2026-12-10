@@ -2,8 +2,9 @@
     Falling snow that settles into a drift along the bottom of its section.
     Drop inside a `relative isolate` section; it sits under the section's content.
     Elements in the section marked `data-snow-ledge` collect snow along their top edge.
+    Pass `layer` (a z-index class) to lift the canvas above a background such as the hero map.
 --}}
-<canvas class="lights-snowfall pointer-events-none absolute inset-0 -z-10 h-full w-full" aria-hidden="true"></canvas>
+<canvas class="lights-snowfall pointer-events-none absolute inset-0 {{ $layer ?? '-z-10' }} h-full w-full" aria-hidden="true"></canvas>
 
 @pushOnce('scripts')
 <script>

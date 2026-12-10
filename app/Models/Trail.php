@@ -143,6 +143,26 @@ class Trail extends Model
     }
 
     /**
+     * Small image for trail cards: the thumbnail of the featured photo, else of the first
+     * photo (the full image when no thumbnail exists yet). Reads already-loaded media so
+     * card lists don't run a query per trail; only queries when nothing usable was loaded.
+     */
+    public function cardImageUrl(): ?string
+    {
+        $photos = $this->relationLoaded('trailMedia')
+            ? $this->trailMedia->where('media_type', 'photo')
+            : collect();
+
+        if ($photos->isEmpty()) {
+            $photos = $this->trailMedia()->where('media_type', 'photo')->get();
+        }
+
+        $media = $photos->firstWhere('is_featured', true) ?? $photos->first();
+
+        return $media?->thumbnail_url;
+    }
+
+    /**
      * Get general trail media (not linked to any feature)
      */
     public function generalMedia()

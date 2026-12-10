@@ -34,7 +34,10 @@ document.addEventListener('DOMContentLoaded', function () {
         const el = document.createElement('button');
         el.type = 'button';
         el.className = 'lights-marker' + (pin.id === votedId ? ' is-voted' : '');
-        el.textContent = pin.number;
+        const dot = document.createElement('span');
+        dot.className = 'lights-marker-dot';
+        dot.textContent = pin.number;
+        el.append(dot);
         el.setAttribute('aria-label', pin.label);
 
         const popup = new mapboxgl.Popup({ offset: 22, closeButton: false, maxWidth: '240px' }).setHTML(`

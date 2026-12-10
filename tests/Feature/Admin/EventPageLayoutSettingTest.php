@@ -147,7 +147,7 @@ class EventPageLayoutSettingTest extends TestCase
         $event = $this->makeEvent();
 
         $this->actingAs($this->admin())
-            ->put(route('admin.settings.update'), ['group' => 'events', 'event_page_layout' => 'booking', 'event_accent_color' => '#2C5F5D', 'event_christmas_accent_color' => '#B3202A'])
+            ->put(route('admin.settings.update'), ['group' => 'events', 'event_page_layout' => 'booking', 'event_accent_color' => '#2C5F5D', 'event_christmas_accent_color' => '#B3202A', 'santa_gallery_label' => 'Photos with Santa', 'santa_gallery_pending_message' => 'Coming soon!', 'santa_gallery_app_message' => 'Get the app!'])
             ->assertRedirect(route('admin.settings.edit', ['tab' => 'events']))
             ->assertSessionHasNoErrors();
 

@@ -26,6 +26,31 @@ class TownXploreRoutingTest extends TestCase
             ->assertSee('Xplore', false);
     }
 
+    public function test_the_master_switch_turns_off_the_page_api_and_links(): void
+    {
+        config(['towns.xplore_pages_enabled' => false]);
+        $town = Town::factory()->branded('houston')->create(['name' => 'Houston']);
+
+        $this->assertFalse($town->hasBrandedPage());
+        $this->get('/houston')->assertNotFound();
+        $this->getJson("/api/towns/{$town->slug}/xplore")->assertNotFound();
+        $this->get(route('towns.show', $town))
+            ->assertOk()
+            ->assertDontSee('/houston"', false);
+    }
+
+    public function test_the_master_switch_keeps_the_admin_sections_editable(): void
+    {
+        config(['towns.xplore_pages_enabled' => false]);
+        $town = Town::factory()->branded('houston')->create(['name' => 'Houston']);
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.towns.sections.index', $town))
+            ->assertOk()
+            ->assertDontSee('href="'.url('/houston').'"', false);
+    }
+
     public function test_an_unknown_path_is_a_404(): void
     {
         Town::factory()->branded('houston')->create(['name' => 'Houston']);

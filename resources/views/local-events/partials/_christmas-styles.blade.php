@@ -2,7 +2,7 @@
 <style>
     .event-page[data-theme="christmas"] {
         --xmas-evergreen: #0F3D2E;
-        --xmas-gold: #D4A017;
+        --xmas-gold: #E87B35; /* XploreSmithers orange */
         --xmas-cream: #FBF8F1;
         --xmas-line: #EADFC8;
     }
@@ -44,34 +44,10 @@
     }
 
     /* Gold details */
-    .event-page[data-theme="christmas"] .event-featured-badge { background-color: var(--xmas-gold); color: var(--xmas-evergreen); }
+    .event-page[data-theme="christmas"] .event-featured-badge { background-color: var(--xmas-gold); color: #fff; }
     .event-page[data-theme="christmas"] .event-cta-eyebrow { color: var(--xmas-gold); }
     .event-page[data-theme="christmas"] .event-map-frame { border-color: var(--xmas-gold); }
     .event-page[data-theme="christmas"] .stop-number-badge { border-color: #fff; box-shadow: 0 0 0 3px var(--xmas-gold); }
     .event-page[data-theme="christmas"] .stop-card:not(:hover):not(.active) { border-color: var(--xmas-line); }
     .event-page[data-theme="christmas"] .event-caption { background-color: rgb(15 61 46 / 0.85); }
-
-    /* Snowfall over the cover photo */
-    .xmas-snow {
-        pointer-events: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='white' fill-opacity='0.85'%3E%3Ccircle cx='20' cy='30' r='2'/%3E%3Ccircle cx='120' cy='80' r='1.6'/%3E%3Ccircle cx='60' cy='140' r='2.6'/%3E%3Ccircle cx='170' cy='170' r='1.8'/%3E%3Ccircle cx='90' cy='12' r='2.2'/%3E%3Ccircle cx='200' cy='110' r='1.4'/%3E%3Ccircle cx='150' cy='20' r='1.2'/%3E%3Ccircle cx='35' cy='190' r='1.6'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340'%3E%3Cg fill='white' fill-opacity='0.85'%3E%3Ccircle cx='50' cy='60' r='3'/%3E%3Ccircle cx='260' cy='40' r='2.4'/%3E%3Ccircle cx='180' cy='200' r='3.2'/%3E%3Ccircle cx='300' cy='280' r='2.6'/%3E%3Ccircle cx='90' cy='300' r='2.2'/%3E%3Ccircle cx='220' cy='130' r='1.8'/%3E%3C/g%3E%3C/svg%3E");
-        background-size: 220px 220px, 340px 340px;
-        animation: xmas-snowfall 16s linear infinite;
-    }
-    @keyframes xmas-snowfall {
-        from { background-position: 0 0, 0 0; }
-        to { background-position: 0 220px, 0 340px; }
-    }
-
-    /* Twinkling string of lights */
-    .xmas-bulbs-a { animation: xmas-twinkle 1.8s ease-in-out infinite alternate; }
-    .xmas-bulbs-b { animation: xmas-twinkle 1.8s ease-in-out -0.9s infinite alternate; }
-    @keyframes xmas-twinkle {
-        from { opacity: 1; }
-        to { opacity: 0.45; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .xmas-snow, .xmas-bulbs-a, .xmas-bulbs-b { animation: none; }
-    }
 </style>
