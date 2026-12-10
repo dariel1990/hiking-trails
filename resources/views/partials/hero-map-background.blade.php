@@ -1,31 +1,12 @@
 {{-- Decorative 3D terrain map behind a page hero: Mapbox Standard at dusk, no labels, slowly orbiting
      the default map centre. Place it as the first child of a `relative overflow-hidden` hero section and
      keep the hero content at z-30. The wrapper carries the positioning because mapbox-gl.css forces
-     .mapboxgl-map to position: relative, which would collapse an absolutely positioned container.
-
-     Inside the native apps the hero is a still satellite view of the same spot instead: the live map
-     (mapbox-gl.js, 3D terrain, a redraw every frame) held up the apps' WebView page load on phones.
-     The image is served by Mapbox's Static Images API (cached by their CDN), not stored here. --}}
-@php
-    $heroInApp = \App\Support\AppClient::isApp();
-    $heroStillUrl = sprintf(
-        'https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/%s,%s,%s,-20,60/600x1000?attribution=false&logo=false&access_token=%s',
-        (float) setting('map_default_lng'),
-        (float) setting('map_default_lat'),
-        (int) setting('home_map_zoom'),
-        config('services.mapbox.access_token'),
-    );
-@endphp
+     .mapboxgl-map to position: relative, which would collapse an absolutely positioned container. --}}
 <div class="absolute inset-0 z-10" aria-hidden="true">
-    @if($heroInApp)
-        <img src="{{ $heroStillUrl }}" alt="" class="w-full h-full object-cover" fetchpriority="high" decoding="async">
-    @else
-        <div id="hero-map" class="w-full h-full"></div>
-    @endif
+    <div id="hero-map" class="w-full h-full"></div>
 </div>
 <div class="absolute inset-0 z-20 bg-forest-900/30"></div>
 
-@unless($heroInApp)
 @once
 @push('scripts')
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.10.0/mapbox-gl.css" rel="stylesheet" />
@@ -77,4 +58,3 @@
 </script>
 @endpush
 @endonce
-@endunless

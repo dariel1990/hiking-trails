@@ -22,24 +22,16 @@ class HomePageWeightTest extends TestCase
 
     private const BROWSER_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.0 Safari/605.1.15';
 
-    public function test_app_hero_is_a_still_image_without_the_map_library(): void
+    public function test_app_and_browser_both_get_the_live_hero_map_with_a_deferred_library(): void
     {
-        $html = $this->withHeader('User-Agent', self::IOS_APP_UA)->get('/')->assertOk()->getContent();
+        foreach ([self::IOS_APP_UA, self::BROWSER_UA] as $userAgent) {
+            $html = $this->withHeader('User-Agent', $userAgent)->get('/')->assertOk()->getContent();
 
-        $this->assertStringContainsString('api.mapbox.com/styles/v1/mapbox/satellite-v9/static/', $html);
-        $this->assertStringContainsString('fetchpriority="high"', $html);
-        $this->assertStringNotContainsString('<div id="hero-map"', $html);
-        $this->assertStringNotContainsString('mapbox-gl-js/v3.10.0/mapbox-gl.js', $html);
-        $this->assertStringNotContainsString('new mapboxgl.Map', $html);
-    }
-
-    public function test_browser_hero_keeps_the_live_map_with_a_deferred_library(): void
-    {
-        $html = $this->withHeader('User-Agent', self::BROWSER_UA)->get('/')->assertOk()->getContent();
-
-        $this->assertStringContainsString('<div id="hero-map" class="w-full h-full"></div>', $html);
-        $this->assertStringContainsString('mapbox-gl-js/v3.10.0/mapbox-gl.js" defer></script>', $html);
-        $this->assertStringNotContainsString('satellite-v9/static/', $html);
+            $this->assertStringContainsString('<div id="hero-map" class="w-full h-full"></div>', $html);
+            $this->assertStringContainsString('mapbox-gl-js/v3.10.0/mapbox-gl.js" defer></script>', $html);
+            $this->assertStringContainsString('new mapboxgl.Map', $html);
+            $this->assertStringNotContainsString('satellite-v9/static/', $html);
+        }
     }
 
     public function test_app_promo_banner_uses_the_small_webp(): void
