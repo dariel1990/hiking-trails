@@ -2,5 +2,8 @@ User-agent: *
 Disallow: /admin
 Disallow: /settings
 Disallow: /api
+# JavaScript template strings (e.g. /trails/${trail.id}) that crawlers mistake for links
+Disallow: /*$%7B
+Disallow: /*${
 
-Sitemap: https://xploresmithers.com/sitemap.xml
+Sitemap: https://trails.xploresmithers.com/sitemap.xml

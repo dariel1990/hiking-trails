@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\Town;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class BusinessPublicController extends Controller
@@ -71,9 +72,11 @@ class BusinessPublicController extends Controller
         return view('businesses.index', compact('grouped', 'types', 'businesses', 'paginatedGroups', 'towns'));
     }
 
-    public function show(Business $business): View
+    public function show(Business $business): View|Response
     {
-        abort_unless($business->is_active, 404);
+        if (! $business->is_active) {
+            return $this->inactiveBusinessResponse($business);
+        }
 
         $business->load(['media' => fn ($q) => $q->orderBy('sort_order')->orderBy('created_at')]);
 
@@ -88,5 +91,29 @@ class BusinessPublicController extends Controller
         $mapboxToken = config('services.mapbox.access_token');
 
         return view('businesses.show', compact('business', 'related', 'mapboxToken'));
+    }
+
+    /**
+     * A deactivated business answers 410 Gone and suggests similar listings.
+     */
+    private function inactiveBusinessResponse(Business $business): Response
+    {
+        $suggestions = Business::active()
+            ->where('business_type', $business->business_type)
+            ->where('id', '!=', $business->id)
+            ->orderBy('name')
+            ->limit(3)
+            ->get(['name', 'slug'])
+            ->map(fn (Business $suggestion) => ['name' => $suggestion->name, 'url' => route('businesses.public.show', $suggestion->slug)])
+            ->all();
+
+        return response()->view('errors.gone', [
+            'heading' => $business->name.' is no longer listed',
+            'message' => 'This business has been removed from our directory.',
+            'suggestionsLabel' => 'Similar businesses',
+            'suggestions' => $suggestions,
+            'browseUrl' => route('businesses.public.index'),
+            'browseLabel' => 'Browse Businesses',
+        ], 410);
     }
 }

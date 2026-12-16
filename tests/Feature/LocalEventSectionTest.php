@@ -289,13 +289,28 @@ class LocalEventSectionTest extends TestCase
             ->assertSee('1.2 km');
     }
 
-    public function test_inactive_or_unknown_event_returns_404(): void
+    public function test_inactive_event_page_is_410_and_unknown_event_is_404(): void
     {
         $event = Event::factory()->inactive()->create();
 
-        $this->get(route('local-events.show', $event->slug))->assertNotFound();
+        $this->get(route('local-events.show', $event->slug))->assertStatus(410);
         $this->get(route('local-events.embed', $event->slug))->assertNotFound();
         $this->get('/local-events/does-not-exist')->assertNotFound();
+    }
+
+    public function test_inactive_event_page_suggests_upcoming_events(): void
+    {
+        $event = Event::factory()->inactive()->create(['title' => 'Plaid Friday']);
+        Event::factory()->create(['title' => 'Winter Market', 'event_date' => now()->addDays(3)->toDateString()]);
+        Event::factory()->past()->create(['title' => 'Old Fair']);
+
+        $this->get(route('local-events.show', $event->slug))
+            ->assertStatus(410)
+            ->assertSee('Plaid Friday has ended')
+            ->assertSee('name="robots" content="noindex"', false)
+            ->assertSee('Winter Market')
+            ->assertDontSee('Old Fair')
+            ->assertSee(route('local-events.index'), false);
     }
 
     public function test_events_are_looked_up_by_slug_on_event_pages_and_by_id_on_the_calendar(): void

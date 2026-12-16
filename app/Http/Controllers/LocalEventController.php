@@ -51,9 +51,11 @@ class LocalEventController extends Controller
         ]);
     }
 
-    public function show(Event $event): View
+    public function show(Event $event): View|Response
     {
-        abort_unless($event->is_active, 404);
+        if (! $event->is_active) {
+            return $this->inactiveEventResponse($event);
+        }
 
         return $this->showView($event);
     }
@@ -184,5 +186,28 @@ class LocalEventController extends Controller
         $end = $start->copy()->endOfMonth();
 
         return $event->event_date->lte($end) && ($event->end_date ?? $event->event_date)->gte($start);
+    }
+
+    /**
+     * A finished or withdrawn event answers 410 Gone and lists upcoming ones.
+     */
+    private function inactiveEventResponse(Event $event): Response
+    {
+        $suggestions = Event::current()
+            ->where('id', '!=', $event->id)
+            ->orderBy('event_date')
+            ->limit(3)
+            ->get(['title', 'slug'])
+            ->map(fn (Event $upcoming) => ['name' => $upcoming->title, 'url' => route('local-events.show', $upcoming->slug)])
+            ->all();
+
+        return response()->view('errors.gone', [
+            'heading' => $event->title.' has ended',
+            'message' => 'This event is over or no longer listed.',
+            'suggestionsLabel' => 'Upcoming events',
+            'suggestions' => $suggestions,
+            'browseUrl' => route('local-events.index'),
+            'browseLabel' => 'See All Events',
+        ], 410);
     }
 }
