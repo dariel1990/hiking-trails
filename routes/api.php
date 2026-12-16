@@ -157,10 +157,14 @@ Route::withoutMiddleware(VerifyAppKey::class)->middleware('throttle:public-api')
 
     // Trail Networks
     Route::get('/trail-networks', function () {
+        $town = request('town');
+
+        // Networks have no town of their own, so they follow the town of their trails.
         $networks = TrailNetwork::where('is_active', true)
-            ->with(['trails' => function ($q) {
-                $q->select('id', 'trail_network_id', 'name', 'difficulty_level', 'distance_km', 'status')
+            ->with(['trails' => function ($q) use ($town) {
+                $q->select('id', 'trail_network_id', 'town_id', 'name', 'difficulty_level', 'distance_km', 'status')
                     ->whereIn('status', ['active', 'seasonal'])
+                    ->when($town, fn ($q) => $q->inTown($town))
                     ->orderBy('difficulty_level');
             }])
             ->get()
@@ -179,6 +183,7 @@ Route::withoutMiddleware(VerifyAppKey::class)->middleware('throttle:public-api')
                 'latitude' => $network->latitude ? (float) $network->latitude : null,
                 'longitude' => $network->longitude ? (float) $network->longitude : null,
                 'website_url' => $network->website_url,
+                'town_ids' => $network->trails->pluck('town_id')->filter()->unique()->values(),
                 'trail_count' => $network->trails->count(),
                 'trails' => $network->trails->map(fn ($t) => [
                     'id' => $t->id,
@@ -239,7 +244,8 @@ Route::withoutMiddleware(VerifyAppKey::class)->middleware('throttle:public-api')
     Route::get('/facilities', function () {
         $facilities = Facility::where('is_active', true)
             ->whereNull('trail_network_id')
-            ->with(['media' => function ($query) {
+            ->when(request('town'), fn ($q, $town) => $q->inTown($town))
+            ->with(['town', 'media' => function ($query) {
                 $query->orderBy('sort_order')->orderBy('created_at');
             }])
             ->get();
@@ -247,6 +253,8 @@ Route::withoutMiddleware(VerifyAppKey::class)->middleware('throttle:public-api')
         return $facilities->map(function ($facility) {
             return [
                 'id' => $facility->id,
+                'town_id' => $facility->town_id,
+                'free_from_town_page' => $facility->opensFreeFromTownPage(),
                 'name' => $facility->name,
                 'facility_type' => $facility->facility_type,
                 'facility_type_label' => $facility->facility_type_label,
@@ -282,6 +290,7 @@ Route::withoutMiddleware(VerifyAppKey::class)->middleware('throttle:public-api')
     Route::get('/tours', function () {
         return Tour::active()
             ->tours()
+            ->when(request('town'), fn ($q, $town) => $q->inTown($town))
             ->withCount('stops')
             ->with(['stops.trail', 'stops.feature', 'stops.facility'])
             ->orderBy('sort_order')
@@ -322,6 +331,7 @@ Route::withoutMiddleware(VerifyAppKey::class)->middleware('throttle:public-api')
 
                 return [
                     'id' => $tour->id,
+                    'town_id' => $tour->town_id,
                     'title' => $tour->title,
                     'slug' => $tour->slug,
                     'tagline' => $tour->tagline,
@@ -341,6 +351,7 @@ Route::withoutMiddleware(VerifyAppKey::class)->middleware('throttle:public-api')
     Route::get('/events', function () {
         return Event::query()
             ->current()
+            ->when(request('town'), fn ($q, $town) => $q->inTown($town))
             ->with('stops', 'days')
             ->orderBy('event_date')
             ->orderBy('event_time')
@@ -349,6 +360,7 @@ Route::withoutMiddleware(VerifyAppKey::class)->middleware('throttle:public-api')
             ->values()
             ->map(fn (Event $event) => [
                 'id' => $event->id,
+                'town_id' => $event->town_id,
                 'title' => $event->title,
                 'slug' => $event->slug,
                 'tagline' => $event->tagline,
@@ -405,6 +417,16 @@ Route::withoutMiddleware(VerifyAppKey::class)->middleware('throttle:public-api')
                 'latitude' => (float) $town->latitude,
                 'longitude' => (float) $town->longitude,
                 'map_zoom' => (int) $town->map_zoom,
+                'radius_km' => (int) $town->radius_km,
+                // The town's branded page, which the apps can use as their home screen. Null until it is live.
+                'page' => $town->hasBrandedPage() ? [
+                    'url' => $town->landingUrl(),
+                    'landing_path' => $town->landing_path,
+                    'welcome_line' => $town->welcome_line ?: $town->tagline,
+                    'logo_url' => $town->logoUrl(),
+                    'hero_image_url' => $town->heroImageUrl(),
+                    'colors' => $town->brandColors(),
+                ] : null,
             ]);
     });
 
@@ -471,6 +493,7 @@ Route::withoutMiddleware(VerifyAppKey::class)->middleware('throttle:public-api')
                 $query->orderBy('sort_order')->orderBy('created_at');
             }])
             ->when($type, fn ($q) => $q->where('business_type', $type))
+            ->when(request('town'), fn ($q, $town) => $q->inTown($town))
             ->orderBy('name')
             ->get();
 
@@ -516,6 +539,7 @@ Route::withoutMiddleware(VerifyAppKey::class)->middleware('throttle:public-api')
 
             return [
                 'id' => $business->id,
+                'town_id' => $business->town_id,
                 'name' => $business->name,
                 'slug' => $business->slug,
                 'business_type' => $business->business_type,

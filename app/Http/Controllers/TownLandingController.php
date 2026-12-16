@@ -29,6 +29,10 @@ class TownLandingController extends Controller
             'trailCount' => $town->publishedTrails()->count(),
             'lakeCount' => $town->publishedFishingLakes()->count(),
             'events' => TownController::eventsNear($town),
+            'tours' => $town->tours()->active()->tours()
+                ->with(['stops.trail', 'stops.feature', 'stops.facility'])
+                ->orderBy('sort_order')->orderBy('title')->get(),
+            'facilities' => $town->facilities()->active()->with('media')->orderBy('name')->get(),
         ]);
     }
 

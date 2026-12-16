@@ -485,6 +485,9 @@ Route::get('/events/{event}/details', [EventsController::class, 'getEventDetails
 | above must be registered first. Unknown paths still 404 in the controller,
 | and TownRequest refuses a landing path that collides with an existing route.
 */
+// The signed-off draft's address, kept for links already shared
+Route::redirect('/houston-draft', '/houston')->name('towns.houston-draft');
+
 Route::get('/{townPath}', TownLandingController::class)
     ->where('townPath', TownLandingPath::PATTERN)
     ->name('towns.xplore');

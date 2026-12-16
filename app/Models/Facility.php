@@ -191,6 +191,15 @@ class Facility extends Model
     }
 
     /**
+     * Whether this facility skips the Pro sign-up when opened from its town's
+     * branded page. Opened anywhere else, the usual Pro rules apply.
+     */
+    public function opensFreeFromTownPage(): bool
+    {
+        return $this->town !== null && $this->town->is_active && $this->town->givesFreeFacilities();
+    }
+
+    /**
      * Limit to records belonging to the given town, accepting either a model or
      * a slug so controllers can pass a `?town=` query parameter straight in.
      */

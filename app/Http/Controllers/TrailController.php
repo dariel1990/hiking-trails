@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityType;
+use App\Models\Facility;
 use App\Models\LightsContest;
 use App\Models\Town;
 use App\Models\Trail;
@@ -12,6 +13,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -86,9 +88,11 @@ class TrailController extends Controller
 
         $towns = Town::active()->ordered()->get();
 
+        $xploreTowns = $towns->filter(fn (Town $town) => $town->hasBrandedPage())->values();
+
         $lightsContest = $this->homeLightsContest();
 
-        return view('home', compact('featuredTrails', 'recentTrails', 'stats', 'activities', 'mapboxToken', 'towns', 'lightsContest'));
+        return view('home', compact('featuredTrails', 'recentTrails', 'stats', 'activities', 'mapboxToken', 'towns', 'xploreTowns', 'lightsContest'));
     }
 
     /**
@@ -249,7 +253,7 @@ class TrailController extends Controller
      * numeric /trails/{id} URL their WebViews depend on. Each side is redirected
      * to its own form, keeping any query string (e.g. ?from=map).
      */
-    public function show(Request $request, string $key): View|RedirectResponse
+    public function show(Request $request, string $key): View|RedirectResponse|Response
     {
         $isNumericKey = ctype_digit($key);
 
@@ -270,7 +274,11 @@ class TrailController extends Controller
             return $this->redirectPreservingQuery($request, $trail->idUrl(), 302);
         }
 
-        if ($trail->status === 'closed' || ($trail->trailNetwork && ! $trail->trailNetwork->is_active)) {
+        if ($trail->status === 'closed') {
+            return $this->closedTrailResponse($trail);
+        }
+
+        if ($trail->trailNetwork && ! $trail->trailNetwork->is_active) {
             abort(404);
         }
 
@@ -284,6 +292,38 @@ class TrailController extends Controller
         $mapboxToken = config('services.mapbox.access_token');
 
         return view('trails.show', compact('trail', 'generalMedia', 'mapboxToken'));
+    }
+
+    /**
+     * A closed trail answers 410 Gone so search engines drop it quickly, while
+     * visitors on an old link are pointed at open trails nearby.
+     */
+    private function closedTrailResponse(Trail $trail): Response
+    {
+        $isFishingLake = $trail->isFishingLake();
+
+        $suggestions = Trail::query()
+            ->active()
+            ->where('location_type', $trail->location_type)
+            ->where('id', '!=', $trail->id)
+            ->whereDoesntHave('trailNetwork', fn ($q) => $q->where('is_active', false))
+            ->when($trail->town_id, fn ($q) => $q->where('town_id', $trail->town_id))
+            ->orderByDesc('view_count')
+            ->limit(3)
+            ->get(['id', 'name', 'slug'])
+            ->map(fn (Trail $suggestion) => ['name' => $suggestion->name, 'url' => $suggestion->canonicalUrl()])
+            ->all();
+
+        return response()->view('errors.gone', [
+            'heading' => $trail->name.' is no longer listed',
+            'message' => $isFishingLake
+                ? 'This fishing spot has been removed from the map.'
+                : 'This trail has been closed or removed from the map.',
+            'suggestionsLabel' => $isFishingLake ? 'Other fishing spots nearby' : 'Other trails nearby',
+            'suggestions' => $suggestions,
+            'browseUrl' => route($isFishingLake ? 'fishing-lakes.index' : 'trails.index'),
+            'browseLabel' => $isFishingLake ? 'Browse Fishing Spots' : 'Browse Trails',
+        ], 410);
     }
 
     /**
@@ -370,7 +410,30 @@ class TrailController extends Controller
         // Drives the municipality legend and the Town section of All Filters.
         $towns = Town::active()->ordered()->get();
 
-        return view('map', compact('activities', 'mapboxToken', 'focusCoordinates', 'towns', 'initialSeason'));
+        $freeFacilityId = $this->freeFacilityId($request);
+
+        return view('map', compact('activities', 'mapboxToken', 'focusCoordinates', 'towns', 'initialSeason', 'freeFacilityId'));
+    }
+
+    /**
+     * The facility a visitor opened from a free town's branded page
+     * (/map?facility={id}&from={landing_path}), which skips the Pro sign-up.
+     * Null unless the facility really belongs to that town.
+     */
+    private function freeFacilityId(Request $request): ?int
+    {
+        $from = $request->query('from');
+        $facilityId = $request->query('facility');
+
+        if (! is_string($from) || ! is_string($facilityId) || ! ctype_digit($facilityId)) {
+            return null;
+        }
+
+        $town = Town::active()->firstWhere('landing_path', $from);
+
+        return $town?->givesFreeFacilities()
+            ? Facility::active()->inTown($town)->whereKey($facilityId)->value('id')
+            : null;
     }
 
     /**
@@ -415,7 +478,7 @@ class TrailController extends Controller
             },
             'seasonalData',
             'trailNetwork',
-            'town:id,name,slug,color',
+            'town:id,name,slug,color,province_code',
         ]);
 
         if ($locationType) {
@@ -652,7 +715,7 @@ class TrailController extends Controller
                 'name' => $trail->name,
                 'slug' => $trail->slug,
                 'description' => $trail->description ? Str::limit(strip_tags($trail->description), 150) : null,
-                'location' => $trail->location,
+                'location' => $trail->location ?: $trail->town?->full_name,
                 'location_type' => $trail->location_type,
                 'coordinates' => $coordinates,
                 'difficulty' => $trail->difficulty_level,
@@ -772,7 +835,7 @@ class TrailController extends Controller
             'icon' => $trail->icon,
             'icon_image_url' => $trail->icon_image_url,
             'description' => $trail->description,
-            'location' => $trail->location,
+            'location' => $trail->location ?: $trail->town?->full_name,
             'start_coordinates' => $trail->start_coordinates,
             'end_coordinates' => $trail->end_coordinates,
             'route_coordinates' => $trail->route_coordinates,

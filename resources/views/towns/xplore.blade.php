@@ -7,11 +7,11 @@
         $town->welcome_line ?: "Trails, fishing lakes, shops and places to stay in {$town->name}, British Columbia.",
         155
     );
-    $heroUrl = $town->heroImageUrl() ?: $town->staticMapUrl(1600, 900, null, false);
+    $heroUrl = $town->heroImageUrl() ?: $town->staticMapUrl(1280, 720, null, false);
     $logoUrl = $town->logoUrl();
     $canonical = $town->landingUrl();
     $mapUrl = route('map', ['town' => $town->slug]);
-    $mapBackdrop = $town->staticMapUrl(1400, 700, null, false);
+    $mapBackdrop = $town->staticMapUrl(1280, 640, null, false);
     $inApp = \App\Support\AppClient::isApp();
     $appStoreUrl = config('services.ios_app.app_store_url');
     $playStoreUrl = config('services.android_app.play_store_url');
@@ -24,6 +24,14 @@
     $collage = $sections->flatMap(fn ($section) => $section->imageUrls())
         ->reject(fn ($url) => str_ends_with($url, '.svg'))
         ->unique()->reverse()->take(3)->values()->all();
+    /** Everything the header, phone menu and footer link to, in page order. */
+    $navItems = $sections->toBase()->map(fn ($section) => (object) ['anchor' => $section->anchor, 'title' => $section->title, 'icon' => $section->icon]);
+    if ($tours->isNotEmpty()) {
+        $navItems->push((object) ['anchor' => 'tours', 'title' => 'Tours', 'icon' => 'fas fa-route']);
+    }
+    if ($facilities->isNotEmpty()) {
+        $navItems->push((object) ['anchor' => 'facilities', 'title' => 'Facilities', 'icon' => 'fas fa-circle-info']);
+    }
 @endphp
 
 @section('title', $pageTitle)
@@ -47,6 +55,8 @@
 
 @push('styles')
 <style>
+    /* The overlapping second photos poke past the edge on tablets; clip stops that scrolling the page sideways. */
+    .xplore-town { overflow-x: clip; }
     .xplore-town { {{ $town->brandingCssVariables() }} font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif; }
     .xplore-town :is(h1, h2, h3) { font-family: 'Playfair Display', Georgia, serif; }
     .xplore-town .font-body { font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif; }
@@ -57,10 +67,9 @@
     .xplore-prose ol { list-style: decimal; padding-left: 1.25rem; }
     .xplore-prose strong { color: #1c1917; font-weight: 600; }
 
-    /* Rows of trail cards scroll sideways; the scrollbar stays thin and branded. */
-    .xplore-rail { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--brand-primary) 40%, transparent) transparent; }
-    .xplore-rail::-webkit-scrollbar { height: 6px; }
-    .xplore-rail::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--brand-primary) 40%, transparent); border-radius: 9999px; }
+    /* The carousel has arrows and dots instead of a scrollbar; without JavaScript the scrollbar stays. */
+    .js .xplore-carousel { scrollbar-width: none; }
+    .js .xplore-carousel::-webkit-scrollbar { display: none; }
 
     /* Gentle reveal on scroll. Only with JavaScript, and never under reduced motion. */
     .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--reveal-delay, 0ms); }
@@ -72,12 +81,15 @@
 </style>
 @endpush
 
+{{-- A town with its own look has a theme file named after its landing path --}}
+@includeIf("towns.themes.{$town->landing_path}")
+
 @section('content')
 <div class="xplore-town bg-white text-stone-800">
     <a href="#top" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:shadow-lg">Skip to content</a>
 
     {{-- The town's own header: its logo and name, the page's sections (the one in view marked) and the map --}}
-    <header x-data="xploreNav(@js($sections->pluck('anchor')->values()))" @keydown.escape.window="open = false"
+    <header x-data="xploreNav(@js($navItems->pluck('anchor')->values()))" @keydown.escape.window="open = false"
             class="sticky top-0 z-50 border-b border-stone-900/5 bg-white/90 backdrop-blur-md">
         <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:h-20">
             <a href="#top" class="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]">
@@ -91,13 +103,13 @@
 
             <nav aria-label="{{ $brandName }}" class="hidden lg:block">
                 <ul class="flex items-center gap-1">
-                    @foreach($sections as $section)
+                    @foreach($navItems as $item)
                         <li>
-                            <a href="#{{ $section->anchor }}"
-                               :class="active === @js($section->anchor) ? 'bg-[var(--brand-primary)] text-white' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'"
-                               :aria-current="active === @js($section->anchor) ? 'true' : null"
+                            <a href="#{{ $item->anchor }}"
+                               :class="active === @js($item->anchor) ? 'bg-[var(--brand-primary)] text-white' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'"
+                               :aria-current="active === @js($item->anchor) ? 'true' : null"
                                class="rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]">
-                                {{ $section->title }}
+                                {{ $item->title }}
                             </a>
                         </li>
                     @endforeach
@@ -122,12 +134,12 @@
         <div id="town-menu" x-show="open" x-cloak x-transition.opacity @click.outside="open = false"
              class="border-t border-stone-900/5 bg-white lg:hidden">
             <ul class="mx-auto flex max-w-6xl flex-col px-5 py-3">
-                @foreach($sections as $section)
+                @foreach($navItems as $item)
                     <li>
-                        <a href="#{{ $section->anchor }}" @click="open = false"
+                        <a href="#{{ $item->anchor }}" @click="open = false"
                            class="flex items-center gap-3 rounded-xl px-3 py-3 font-medium text-stone-800 transition hover:bg-stone-50">
-                            @if($section->icon)<i class="{{ $section->icon }} w-5 text-[var(--brand-primary)]" aria-hidden="true"></i>@endif
-                            {{ $section->title }}
+                            @if($item->icon)<i class="{{ $item->icon }} w-5 text-[var(--brand-primary)]" aria-hidden="true"></i>@endif
+                            {{ $item->title }}
                         </a>
                     </li>
                 @endforeach
@@ -281,18 +293,21 @@
                                 <h3 class="text-2xl font-semibold text-stone-900">Top picks</h3>
                                 <a href="{{ $section->appLinkUrl() }}" class="hidden text-sm font-semibold text-[var(--brand-primary)] hover:underline sm:inline">See them all on the map <span aria-hidden="true">→</span></a>
                             </div>
-                            <ul class="xplore-rail -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 sm:gap-5 lg:mx-0 lg:scroll-px-0 lg:px-0">
-                                @foreach($items as $item)
-                                    <li class="w-[78%] shrink-0 snap-start sm:w-72">
-                                        @include('towns._xplore-card', ['item' => $item, 'icon' => $section->icon])
-                                    </li>
-                                @endforeach
-                            </ul>
+                            @include('towns._xplore-carousel', ['items' => $items, 'icon' => $section->icon, 'label' => "Top picks: {$section->title}"])
                         </div>
                     @endif
                 </div>
             </section>
         @endforeach
+
+        {{-- Tours and facilities, carrying on the sections' numbers and alternating background --}}
+        @if($tours->isNotEmpty())
+            @include('towns._xplore-tours', ['number' => $sections->count() + 1, 'tinted' => $sections->count() % 2 === 1])
+        @endif
+        @if($facilities->isNotEmpty())
+            @php($before = $sections->count() + ($tours->isNotEmpty() ? 1 : 0))
+            @include('towns._xplore-facilities', ['number' => $before + 1, 'tinted' => $before % 2 === 1])
+        @endif
 
         {{-- What's on: upcoming events linked to the town --}}
         @if($events->isNotEmpty())
@@ -394,8 +409,8 @@
             <nav aria-label="{{ $brandName }} footer">
                 <h3 class="font-body text-sm font-semibold text-[var(--brand-accent)]">Explore</h3>
                 <ul class="mt-4 flex flex-col gap-2.5 text-white/80">
-                    @foreach($sections as $section)
-                        <li><a href="#{{ $section->anchor }}" class="transition hover:text-white">{{ $section->title }}</a></li>
+                    @foreach($navItems as $item)
+                        <li><a href="#{{ $item->anchor }}" class="transition hover:text-white">{{ $item->title }}</a></li>
                     @endforeach
                     <li><a href="{{ $mapUrl }}" class="transition hover:text-white">Trail map</a></li>
                 </ul>
@@ -419,6 +434,8 @@
                 </ul>
             </address>
         </div>
+
+        @includeIf("towns.themes.{$town->landing_path}-acknowledgement")
 
         <div class="border-t border-white/10">
             <div class="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-5 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between">
@@ -458,6 +475,43 @@
             },
         };
     };
+
+    /**
+     * A carousel over a native scroll-snap track. A page is as many whole cards
+     * as fit; the arrows wrap around at either end.
+     */
+    window.xploreCarousel = function () {
+        return {
+            page: 0,
+            pages: 1,
+            stride: 1,
+            init() {
+                this.measure();
+                new ResizeObserver(() => this.measure()).observe(this.$refs.track);
+            },
+            measure() {
+                const cards = this.$refs.track.children;
+                const step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : this.$refs.track.clientWidth;
+                const perPage = Math.max(1, Math.round(this.$refs.track.clientWidth / step));
+                this.stride = step * perPage;
+                this.pages = Math.ceil(cards.length / perPage);
+                this.sync();
+            },
+            sync() {
+                const track = this.$refs.track;
+                const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+                this.page = this.pages > 1 && atEnd ? this.pages - 1 : Math.min(this.pages - 1, Math.round(track.scrollLeft / this.stride));
+            },
+            go(target) {
+                const page = (target + this.pages) % this.pages;
+                const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                this.$refs.track.scrollTo({ left: page * this.stride, behavior: calm ? 'auto' : 'smooth' });
+            },
+        };
+    };
+
+    /* Remembered on this device only, so the home page can offer a way back here. */
+    try { window.localStorage.setItem('xplore_town', @js($town->landing_path)); } catch (e) { /* storage is blocked */ }
 
     /* Reveal blocks once as they scroll into view. */
     (function () {

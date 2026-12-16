@@ -22,13 +22,16 @@ class TownBrandingSeederTest extends TestCase
             $town = Town::where('slug', $slug)->firstOrFail();
 
             $this->assertSame($path, $town->landing_path);
-            $this->assertTrue($town->hasBrandedPage());
             $this->assertSame(['hike', 'bike', 'fish', 'shop', 'eat-stay'], $town->sections()->pluck('anchor')->all());
             $this->assertFileExists(public_path($town->logo));
             $this->assertFileExists(public_path($town->hero_image));
-
-            $this->get("/{$path}")->assertOk()->assertSee("Xplore</span> {$town->name}", false);
         }
+
+        $this->assertTrue(Town::where('slug', 'houston-bc')->firstOrFail()->hasBrandedPage());
+        $this->get('/houston')->assertOk()->assertSee('Xplore</span> Houston', false);
+
+        $this->assertFalse(Town::where('slug', 'burns-lake-bc')->firstOrFail()->hasBrandedPage(), 'Burns Lake waits for its deal');
+        $this->get('/burns-lake')->assertNotFound();
 
         $burnsLake = Town::where('slug', 'burns-lake-bc')->firstOrFail();
         foreach ($burnsLake->sections as $section) {
@@ -45,5 +48,18 @@ class TownBrandingSeederTest extends TestCase
         }
 
         $this->assertFalse(Town::where('slug', 'smithers-bc')->firstOrFail()->branding_enabled);
+    }
+
+    public function test_a_rerun_keeps_the_admins_live_choice(): void
+    {
+        $this->seed([TownSeeder::class, TownBrandingSeeder::class]);
+
+        Town::where('slug', 'houston-bc')->firstOrFail()->update(['branding_enabled' => false]);
+        Town::where('slug', 'burns-lake-bc')->firstOrFail()->update(['branding_enabled' => true]);
+
+        $this->seed(TownBrandingSeeder::class);
+
+        $this->assertFalse(Town::where('slug', 'houston-bc')->firstOrFail()->branding_enabled);
+        $this->assertTrue(Town::where('slug', 'burns-lake-bc')->firstOrFail()->branding_enabled);
     }
 }

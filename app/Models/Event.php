@@ -294,6 +294,19 @@ class Event extends Model
     }
 
     /**
+     * Limit to records belonging to the given town, accepting either a model or
+     * a slug so controllers can pass a `?town=` query parameter straight in.
+     */
+    public function scopeInTown(Builder $query, Town|string $town): Builder
+    {
+        if ($town instanceof Town) {
+            return $query->where('town_id', $town->id);
+        }
+
+        return $query->whereHas('town', fn ($q) => $q->where('slug', $town));
+    }
+
+    /**
      * Active events that have not finished yet (multi-day events stay until their end date).
      */
     public function scopeCurrent(Builder $query): Builder

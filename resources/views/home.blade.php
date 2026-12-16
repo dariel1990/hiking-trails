@@ -9,6 +9,8 @@
 
     <!-- Content - Properly centered -->
     <div class="relative z-30 text-center text-white max-w-6xl mx-auto px-4 flex flex-col justify-center py-12 md:py-16">
+        @includeWhen($xploreTowns->isNotEmpty(), 'towns._home-continue')
+
         <!-- Badge -->
         <div class="mb-6 fade-in">
             <span class="inline-flex items-center px-6 py-3 bg-white/30 backdrop-blur-sm rounded-full text-white text-sm font-semibold border border-white/40 shadow-lg">
@@ -88,6 +90,8 @@
         @include('partials.santa-button')
     </div>
 </section>
+
+@includeWhen($xploreTowns->isNotEmpty(), 'towns._home-choose')
 
 @if($lightsContest)
     @include('christmas-lights._home-promo')

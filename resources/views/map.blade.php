@@ -2559,6 +2559,14 @@
         });
     });
 
+    // Arriving from a town page (/map?town=houston-bc) limits every tab to that
+    // town. Read once, because the URL's query is cleared as visitors browse.
+    const MAP_TOWN = new URLSearchParams(window.location.search).get('town');
+
+    function townScopedUrl(path) {
+        return MAP_TOWN ? `${path}?town=${encodeURIComponent(MAP_TOWN)}` : path;
+    }
+
     // Kept in step with App\Models\Town::DEFAULT_COLOR.
     const UNASSIGNED_TOWN_COLOR = @json(\App\Models\Town::DEFAULT_COLOR);
 
@@ -5699,7 +5707,8 @@
 
         openFacilityPanel(facility) {
             // Only "Point of Interest" facilities are Pro; every other facility type is free.
-            if (facility.facility_type === 'point_of_interest' && !window.xsIsPro()) { window.xsRequirePro('poi'); return; }
+            // One opened from a free town's branded page (see config/towns.php) is free too.
+            if (facility.facility_type === 'point_of_interest' && facility.id !== @json($freeFacilityId ?? null) && !window.xsIsPro()) { window.xsRequirePro('poi'); return; }
             if (this._isMobileViewport()) {
                 this.showMobileFacilityCard(facility);
                 return;
@@ -5837,11 +5846,8 @@
                     params.append('distance', this.currentDistance);
                 }
 
-                // Arriving from a town landing page (/map?town=houston-bc)
-                // restricts the map to that town's trails.
-                const town = new URLSearchParams(window.location.search).get('town');
-                if (town) {
-                    params.append('town', town);
+                if (MAP_TOWN) {
+                    params.append('town', MAP_TOWN);
                 }
 
                 const response = await fetch(`/api/trails?${params}`);
@@ -5887,7 +5893,7 @@
 
         async loadFacilities() {
             try {
-                const response = await fetch('/api/facilities');
+                const response = await fetch(townScopedUrl('/api/facilities'));
                 const facilities = await response.json();
                 this.facilityData = facilities;
 
@@ -5997,7 +6003,7 @@
 
         async loadBusinesses() {
             try {
-                const response = await fetch('/api/businesses');
+                const response = await fetch(townScopedUrl('/api/businesses'));
                 this.businessData = await response.json();
                 this.renderBusinessMarkers();
 
@@ -6049,7 +6055,7 @@
         async ensureToursLoaded() {
             if (this.tourData) { return this.tourData; }
             try {
-                const res = await fetch('/api/tours');
+                const res = await fetch(townScopedUrl('/api/tours'));
                 this.tourData = await res.json();
             } catch (e) {
                 this.tourData = [];
@@ -6208,7 +6214,7 @@
         async ensureEventsLoaded() {
             if (this.eventData) { return this.eventData; }
             try {
-                const res = await fetch('/api/events');
+                const res = await fetch(townScopedUrl('/api/events'));
                 this.eventData = await res.json();
             } catch (e) {
                 this.eventData = [];
@@ -6813,7 +6819,7 @@
 
         async loadTrailNetworks() {
             try {
-                const response = await fetch('/api/trail-networks');
+                const response = await fetch(townScopedUrl('/api/trail-networks'));
                 this.networkData = await response.json();
                 this.renderNetworkMarkers();
             } catch (error) {
@@ -7080,7 +7086,7 @@
                         }
                         <div class="flex-1 min-w-0">
                             <h3 class="font-semibold text-gray-900 text-sm mb-1 truncate">${escapeHtml(trail.name)}</h3>
-                            <p class="text-xs text-gray-600 mb-2">${escapeHtml(trail.location) || 'Location not specified'}</p>
+                            ${trail.location ? `<p class="text-xs text-gray-600 mb-2">${escapeHtml(trail.location)}</p>` : ''}
                             
                             <div class="flex items-center gap-2 text-xs text-gray-600 mb-2">
                                 ${trail.location_type === 'fishing_lake' ? `
@@ -7892,7 +7898,7 @@
         async function loadToursData() {
             if (toursCache) { return toursCache; }
             try {
-                const res = await fetch('/api/tours');
+                const res = await fetch(townScopedUrl('/api/tours'));
                 toursCache = await res.json();
             } catch (e) {
                 toursCache = [];

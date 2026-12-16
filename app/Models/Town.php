@@ -126,6 +126,23 @@ class Town extends Model
             && filled($this->landing_path);
     }
 
+    /**
+     * The map link for one of the town's facilities on its branded page. The
+     * `from` parameter lets a free town's facility open without the Pro sign-up.
+     */
+    public function facilityMapUrl(Facility $facility): string
+    {
+        return route('map', array_filter([
+            'facility' => $facility->id,
+            'from' => $this->givesFreeFacilities() ? $this->landing_path : null,
+        ]));
+    }
+
+    public function givesFreeFacilities(): bool
+    {
+        return in_array($this->landing_path, config('towns.free_facility_towns', []), true);
+    }
+
     public function landingUrl(): ?string
     {
         return filled($this->landing_path) ? route('towns.xplore', $this->landing_path) : null;

@@ -12,8 +12,8 @@ use Illuminate\Database\Seeder;
  * pages. Only touches these two towns and their sections, and is safe to
  * re-run: towns are matched by slug and sections by anchor.
  *
- * Copy, colours, logos and contact details are placeholders until the
- * municipalities send real assets.
+ * Houston's colours, logo and contact details come from houston.ca. Burns
+ * Lake's, and both towns' copy, are placeholders until they send real assets.
  */
 class TownBrandingSeeder extends Seeder
 {
@@ -30,7 +30,16 @@ class TownBrandingSeeder extends Seeder
                 continue;
             }
 
-            $town->update($config['town']);
+            /**
+             * Whether a page is live is the admin's call once a town has been
+             * branded, so a rerun (e.g. on deploy) never switches a page back on.
+             */
+            $attributes = $config['town'];
+            if (filled($town->landing_path)) {
+                unset($attributes['branding_enabled']);
+            }
+
+            $town->update($attributes);
 
             /**
              * Photos already given to an earlier section, so each section shows its own.
@@ -96,16 +105,17 @@ class TownBrandingSeeder extends Seeder
                 'town' => [
                     'landing_path' => 'houston',
                     'branding_enabled' => true,
-                    'logo' => self::PLACEHOLDERS.'/houston-logo.svg',
+                    'logo' => 'images/towns/houston/logo.png',
                     // Aerial of Findlay Falls, from the site's own Houston trail photos.
                     'hero_image' => 'images/towns/heroes/houston.webp',
                     'hero_credit' => null,
-                    'color' => '#C2410C',
-                    'color_secondary' => '#1F3A2E',
-                    'color_accent' => '#F2B33D',
-                    'welcome_line' => 'Steelhead rivers, waterfall back roads and forest trails, right off Highway 16.',
-                    'contact_phone' => '250-555-0142',
-                    'contact_address' => 'Houston, BC V0J 1Z0',
+                    'color' => '#485D53',
+                    'color_secondary' => '#282829',
+                    'color_accent' => '#ACE3EF',
+                    'welcome_line' => 'Naturally Amazing. A hidden northern gem in the heart of Northwestern BC, with world-class steelhead rivers, vast forests and majestic mountains right at the edge of town.',
+                    'contact_phone' => '250-845-2238',
+                    'contact_email' => 'doh@houston.ca',
+                    'contact_address' => '3367 12th Street, PO Box 370, Houston, BC V0J 1Z0',
                 ],
                 'sections' => [
                     [
@@ -169,7 +179,8 @@ class TownBrandingSeeder extends Seeder
             'burns-lake-bc' => [
                 'town' => [
                     'landing_path' => 'burns-lake',
-                    'branding_enabled' => true,
+                    // Off until the Burns Lake deal is signed; switch on in admin → Towns → Branding.
+                    'branding_enabled' => false,
                     'logo' => self::PLACEHOLDERS.'/burns-lake-logo.svg',
                     // https://commons.wikimedia.org/wiki/File:Burns_Lake_BC.jpg (CC BY 2.0 requires this credit).
                     'hero_image' => 'images/towns/heroes/burns-lake.webp',

@@ -143,12 +143,51 @@ class TrailSlugUrlTest extends TestCase
         $this->withHeader('User-Agent', self::BROWSER_UA)->get('/trails/999999')->assertNotFound();
     }
 
-    public function test_a_closed_trail_is_404_by_slug_for_browsers_and_by_id_for_the_app(): void
+    public function test_a_closed_trail_is_410_by_slug_for_browsers_and_by_id_for_the_app(): void
     {
         $trail = $this->makeTrail(['status' => 'closed']);
 
-        $this->withHeader('User-Agent', self::BROWSER_UA)->get('/trails/'.$trail->slug)->assertNotFound();
-        $this->withHeader('User-Agent', self::ANDROID_APP_UA)->get('/trails/'.$trail->id)->assertNotFound();
+        $this->withHeader('User-Agent', self::BROWSER_UA)->get('/trails/'.$trail->slug)->assertStatus(410);
+        $this->withHeader('User-Agent', self::ANDROID_APP_UA)->get('/trails/'.$trail->id)->assertStatus(410);
+    }
+
+    public function test_a_closed_trail_by_id_redirects_browsers_to_the_slug_which_is_410(): void
+    {
+        $trail = $this->makeTrail(['status' => 'closed']);
+
+        $this->withHeader('User-Agent', self::BROWSER_UA)
+            ->get('/trails/'.$trail->id)
+            ->assertRedirect('/trails/'.$trail->slug);
+    }
+
+    public function test_the_closed_trail_page_is_noindex_and_suggests_open_trails(): void
+    {
+        $closed = $this->makeTrail(['name' => 'Bow Wow', 'status' => 'closed']);
+        $this->makeTrail(['name' => 'Open Ridge']);
+        $this->makeTrail(['name' => 'Another Closed One', 'status' => 'closed']);
+        $this->makeTrail(['name' => 'Some Lake', 'location_type' => 'fishing_lake', 'geometry_type' => 'point']);
+
+        $this->withHeader('User-Agent', self::BROWSER_UA)
+            ->get('/trails/'.$closed->slug)
+            ->assertStatus(410)
+            ->assertSee('Bow Wow is no longer listed')
+            ->assertSee('name="robots" content="noindex"', false)
+            ->assertSee('Open Ridge')
+            ->assertSee('/trails/open-ridge', false)
+            ->assertDontSee('Another Closed One')
+            ->assertDontSee('Some Lake')
+            ->assertSee(route('trails.index'), false);
+    }
+
+    public function test_a_closed_fishing_lake_points_to_the_fishing_lakes_page(): void
+    {
+        $lake = $this->makeTrail(['name' => 'Gone Lake', 'location_type' => 'fishing_lake', 'geometry_type' => 'point', 'status' => 'closed']);
+
+        $this->withHeader('User-Agent', self::BROWSER_UA)
+            ->get('/trails/'.$lake->slug)
+            ->assertStatus(410)
+            ->assertSee('Browse Fishing Spots')
+            ->assertSee(route('fishing-lakes.index'), false);
     }
 
     public function test_a_trail_in_an_inactive_network_is_404(): void
