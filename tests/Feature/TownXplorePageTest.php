@@ -290,6 +290,24 @@ class TownXplorePageTest extends TestCase
             ->assertSeeInOrder(['<footer', 'src="'.asset('images/towns/houston/xplore-houston-logo-white.png').'"', '</footer>'], false);
     }
 
+    public function test_the_header_links_back_to_the_main_site_except_inside_the_app(): void
+    {
+        $this->makeTown();
+        TownSection::factory()->for(Town::first())->create(['title' => 'Hike', 'anchor' => 'hike']);
+        $mainSite = route('home');
+
+        $this->get('/houston')
+            ->assertOk()
+            ->assertSeeInOrder(['<header', 'href="#hike"', 'class="xplore-nav-divider', 'href="'.$mainSite.'" data-main-site-link', 'fa-arrow-left', e(setting('site_name')), 'Open the map', '</header>'], false)
+            ->assertSeeInOrder(['id="town-menu"', 'src="'.asset(setting('header_logo_path')).'"', 'Back to', '</header>'], false)
+            ->assertSeeInOrder(['id="town-menu"', 'Back to '.e(setting('site_name')), '</header>'], false);
+
+        $this->withHeader('User-Agent', 'Mozilla/5.0 (Linux; Android 14; wv) XploreSmithersApp')
+            ->get('/houston')
+            ->assertOk()
+            ->assertDontSee('data-main-site-link', false);
+    }
+
     public function test_the_store_buttons_are_hidden_inside_the_app(): void
     {
         config([

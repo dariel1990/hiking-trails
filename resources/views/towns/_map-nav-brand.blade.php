@@ -14,6 +14,7 @@
                     'linkBase' => $town->landingUrl(),
                     'homeUrl' => $town->landingUrl(),
                     'menuId' => "nav-town-menu-{$town->id}",
+                    'onMap' => true,
                 ])
             </div>
         @endforeach

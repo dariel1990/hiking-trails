@@ -23,6 +23,7 @@
     .xplore-houston > header .hover\:bg-stone-50:hover { background-color: rgb(255 255 255 / 0.1); }
     .xplore-houston > header .hover\:text-stone-900:hover { color: #ffffff; }
     .xplore-houston > header .town-menu { background-color: #282829; border-color: rgb(255 255 255 / 0.08); }
+    .xplore-houston > header .town-menu li { border-color: rgb(255 255 255 / 0.08); }
     .xplore-houston > header span.text-\[var\(--brand-primary\)\] { color: var(--brand-accent); }
     .xplore-houston > header a.bg-\[var\(--brand-primary\)\] { background-color: var(--brand-accent); color: #282829; }
     .xplore-houston > header .has-logo-on-dark .xplore-logo { display: none; }

@@ -251,6 +251,9 @@ class HoustonBrandingTest extends TestCase
                 ], false)
                 ->assertDontSee('#hidden"', false)
                 ->assertDontSee('#facilities"', false)
+                ->assertDontSee('Open the map')
+                ->assertSeeInOrder(['href="'.$houston->landingUrl().'#tours"', 'data-main-site-link', 'Back to '.e(setting('site_name'))], false)
+                ->assertDontSee('mx-auto max-w-6xl', false)
                 ->assertSee('.xplore-houston > header', false);
         }
 
