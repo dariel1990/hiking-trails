@@ -46,6 +46,31 @@ class ChristmasLightsContestTest extends TestCase
             ->assertDontSee('three.module.js', false);
     }
 
+    public function test_page_can_be_shared_with_a_link_preview(): void
+    {
+        $contest = LightsContest::factory()->create(['title' => 'Smithers Lights 2026']);
+        $entry = LightsContestEntry::factory()->for($contest, 'contest')->withPhotos()->create();
+
+        $this->get(route('christmas-lights'))
+            ->assertOk()
+            ->assertSee('<meta property="og:url" content="'.route('christmas-lights').'">', false)
+            ->assertSee('<meta property="og:title" content="Smithers Lights 2026">', false)
+            ->assertSee('<meta property="og:image"', false)
+            ->assertSee('@click="share()"', false)
+            ->assertSee('@click="share('.$entry->id.')"', false)
+            ->assertSee('id="lights-share-title"', false);
+    }
+
+    public function test_an_older_contest_is_shared_by_its_own_link(): void
+    {
+        LightsContest::factory()->create();
+        $older = LightsContest::factory()->create(['slug' => 'lights-2025']);
+
+        $this->get(route('christmas-lights.show', $older))
+            ->assertOk()
+            ->assertSee('<meta property="og:url" content="'.route('christmas-lights.show', $older).'">', false);
+    }
+
     public function test_page_is_not_found_without_a_published_contest(): void
     {
         LightsContest::factory()->unpublished()->create();
@@ -112,6 +137,18 @@ class ChristmasLightsContestTest extends TestCase
             ->assertSee('See the houses &amp; vote', false)
             ->assertSee('2 houses in the running')
             ->assertSeeInOrder(['home-lights-title', 'Values Before Business'], false);
+    }
+
+    public function test_home_promo_can_share_the_contest(): void
+    {
+        LightsContest::factory()->create(['title' => 'Smithers Lights Showdown']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('x-data="lightsShareSheet()"', false)
+            ->assertSee('@click="openShare(', false)
+            ->assertSee('id="lights-share-title"', false)
+            ->assertSee('function lightsShareSheet()', false);
     }
 
     public function test_home_page_has_no_promo_without_a_published_contest(): void

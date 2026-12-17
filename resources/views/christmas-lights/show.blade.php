@@ -23,7 +23,7 @@
         'title' => $contest->title,
         'description' => $pageDescription,
         'image' => $coverPhoto ? url($coverPhoto->url) : null,
-        'url' => route('christmas-lights'),
+        'url' => $shareUrl,
     ])
 @endpush
 
@@ -45,6 +45,8 @@
         endsAt: @js($contest->voting_ends_at->toIso8601String()),
         labels: @js($entryLabels),
         photos: @js($entryPhotos),
+        shareUrl: @js($shareUrl),
+        contestTitle: @js($contest->title),
     })"
     @keydown.escape.window="closeLightbox()"
     @keydown.arrow-right.window="lightbox.open && step(1)"
@@ -130,6 +132,7 @@
     </div>
 
     @include('christmas-lights._lightbox')
+    @include('christmas-lights._share')
 </div>
 @endsection
 

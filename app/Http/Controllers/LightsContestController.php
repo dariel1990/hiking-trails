@@ -23,14 +23,14 @@ class LightsContestController extends Controller
         $contest = LightsContest::current();
         abort_unless($contest, 404);
 
-        return $this->showContest($request, $contest);
+        return $this->showContest($request, $contest, route('christmas-lights'));
     }
 
     public function show(Request $request, LightsContest $contest): View
     {
         abort_unless($contest->is_published, 404);
 
-        return $this->showContest($request, $contest);
+        return $this->showContest($request, $contest, route('christmas-lights.show', $contest));
     }
 
     /**
@@ -57,7 +57,7 @@ class LightsContestController extends Controller
         return back()->with('success', 'Thanks for voting!');
     }
 
-    private function showContest(Request $request, LightsContest $contest): View
+    private function showContest(Request $request, LightsContest $contest, string $shareUrl): View
     {
         $showResults = $contest->canShowResults();
 
@@ -76,6 +76,7 @@ class LightsContestController extends Controller
 
         return view('christmas-lights.show', [
             'contest' => $contest,
+            'shareUrl' => $shareUrl,
             'entries' => $entries,
             'ranked' => $showResults ? $entries->sortByDesc('votes_count')->values() : collect(),
             'showResults' => $showResults,

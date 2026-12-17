@@ -1,11 +1,14 @@
+@include('christmas-lights._share-script')
 <script>
 /**
- * Christmas Lights Contest page: voting, countdown, photo viewer and
- * scrolling to an entry (from the map, the podium or the sticky bar).
+ * Christmas Lights Contest page: voting, countdown, photo viewer, sharing
+ * and scrolling to an entry (from the map, the podium, the sticky bar or a
+ * shared #entry-N link).
  */
 function lightsContest(config) {
     return {
         ...config,
+        ...lightsShareSheet(),
         submitting: false,
         highlightedId: null,
         countdown: { total: 0, days: 0, hours: 0, minutes: 0, seconds: 0 },
@@ -18,6 +21,24 @@ function lightsContest(config) {
             this.tick();
             setInterval(() => this.tick(), 1000);
             window.addEventListener('lights-show-entry', (e) => this.scrollToEntry(e.detail.id));
+
+            const sharedEntry = window.location.hash.match(/^#entry-(\d+)$/);
+            if (sharedEntry) {
+                setTimeout(() => this.scrollToEntry(Number(sharedEntry[1])), 400);
+            }
+        },
+
+        /**
+         * Share the contest, or one house when given its entry id.
+         */
+        share(entryId = null) {
+            const url = entryId ? `${this.shareUrl}#entry-${entryId}` : this.shareUrl;
+            const title = entryId ? this.labels[entryId] : this.contestTitle;
+            const text = entryId
+                ? `Check out ${this.labels[entryId]} in the ${this.contestTitle}! 🎄`
+                : lightsShareText(this.contestTitle, this.status);
+
+            this.openShare({ url, title, text });
         },
 
         tick() {
