@@ -511,8 +511,17 @@
     </div>
 
     <!-- Mobile Floating Search Bar -->
-    <div id="mobile-search-bar" class="md:hidden absolute top-2 left-4 right-4 z-30">
-        <button id="mobile-search-trigger" class="w-full flex items-center gap-3 bg-white rounded-full px-4 py-3 shadow-lg border border-gray-200 text-left">
+    <div id="mobile-search-bar" class="md:hidden absolute top-2 left-4 right-4 z-30 flex items-center gap-2">
+        {{-- Phones have no site navigation on the map, so this is the way home. The apps have their own. --}}
+        @unless(\App\Support\AppClient::isApp())
+            <a href="{{ route('home') }}" aria-label="Home" title="Home"
+               class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-lg transition hover:text-gray-900 active:scale-95">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                </svg>
+            </a>
+        @endunless
+        <button id="mobile-search-trigger" class="min-w-0 flex-1 flex items-center gap-3 bg-white rounded-full px-4 py-3 shadow-lg border border-gray-200 text-left">
             <svg class="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>

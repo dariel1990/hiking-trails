@@ -195,7 +195,7 @@ class HoustonBrandingTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder([
                 'href="#tours"', 'href="#facilities"',
-                'id="tours"', 'Houston Waterfalls Tour', '1 stop', 'Byman Falls', route('tours.show', 'houston-waterfalls-tour'),
+                'id="tours"', 'Houston Waterfalls Tour', '1 stop', 'Byman Falls', e(route('map', ['tour' => 'houston-waterfalls-tour', 'town' => $town->slug])),
                 'id="facilities"', e(route('map', ['facility' => $centre->id, 'from' => 'houston'])), 'Point of Interest', 'Houston Visitor Centre',
             ], false)
             ->assertDontSee('Smithers Art Tour')
@@ -264,6 +264,27 @@ class HoustonBrandingTest extends TestCase
                 ->assertDontSee('data-nav-town="'.$smithers->id.'"', false)
                 ->assertDontSee('data-nav-town="'.$switchedOff->id.'"', false);
         }
+    }
+
+    public function test_a_tour_opened_from_the_houston_page_keeps_houston_active_on_the_map(): void
+    {
+        $houston = Town::factory()->branded('houston')->create(['name' => 'Houston', 'slug' => 'houston-bc']);
+
+        $this->get(route('map', ['tour' => 'houston-waterfalls-tour', 'town' => 'houston-bc']))
+            ->assertOk()
+            ->assertSee('data-town-brand="'.$houston->id.'"', false);
+    }
+
+    public function test_phones_get_a_home_button_beside_the_map_search_except_inside_the_app(): void
+    {
+        $this->get(route('map'))
+            ->assertOk()
+            ->assertSeeInOrder(['id="mobile-search-bar"', 'href="'.route('home').'" aria-label="Home"', 'id="mobile-search-trigger"'], false);
+
+        $this->withHeader('User-Agent', 'Mozilla/5.0 (Linux; Android 14; wv) XploreSmithersApp')
+            ->get(route('map'))
+            ->assertOk()
+            ->assertDontSee('aria-label="Home" title="Home"', false);
     }
 
     public function test_other_pages_keep_the_normal_navigation(): void

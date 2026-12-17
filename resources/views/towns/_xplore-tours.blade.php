@@ -56,7 +56,7 @@
                             </ol>
                         @endif
 
-                        <a href="{{ route('tours.show', $tour->slug) }}" aria-label="See the tour: {{ $tour->title }}"
+                        <a href="{{ route('map', ['tour' => $tour->slug, 'town' => $town->slug]) }}" aria-label="See the tour: {{ $tour->title }}"
                            class="mt-8 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--brand-primary)] px-6 py-3.5 font-semibold text-white shadow-md shadow-stone-900/10 transition duration-200 hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2">
                             <i class="fas fa-route" aria-hidden="true"></i>
                             See the tour
