@@ -52,6 +52,7 @@ class TownRequest extends FormRequest
             ],
             'branding_enabled' => ['boolean'],
             'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:5120'],
+            'logo_on_dark' => ['nullable', 'image', 'mimes:png,webp', 'max:5120'],
             'color_secondary' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'color_accent' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'welcome_line' => ['nullable', 'string', 'max:255'],
@@ -75,6 +76,7 @@ class TownRequest extends FormRequest
             'color_accent.regex' => 'The accent colour must be a 6-digit hex value such as #E87B35.',
             'landing_path.regex' => 'The landing path may only contain lowercase letters, numbers and single dashes.',
             'landing_path.unique' => 'Another town already uses this landing path.',
+            'logo_on_dark.mimes' => 'The logo for dark backgrounds must be a PNG or WebP, so its background can be transparent.',
         ];
     }
 

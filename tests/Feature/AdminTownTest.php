@@ -361,6 +361,48 @@ class AdminTownTest extends TestCase
         $this->assertNull($town->fresh()->logo);
     }
 
+    public function test_an_admin_can_upload_and_remove_a_logo_for_dark_backgrounds(): void
+    {
+        Storage::fake('public');
+        $town = Town::factory()->create(['name' => 'Houston', 'slug' => 'houston-bc', 'logo' => 'images/towns/houston/xplore-houston-logo.png']);
+
+        $this->actingAs($this->makeAdmin())
+            ->put(route('admin.towns.update', $town), $this->payload([
+                'slug' => 'houston-bc',
+                'logo_on_dark' => UploadedFile::fake()->image('logo-white.png', 240, 240),
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $town->refresh();
+        $this->assertSame('images/towns/houston/xplore-houston-logo.png', $town->logo);
+        Storage::disk('public')->assertExists($town->logo_on_dark);
+        $this->actingAs($this->makeAdmin())->get(route('admin.towns.edit', $town))
+            ->assertOk()
+            ->assertSee('Logo for dark backgrounds')
+            ->assertSee(route('admin.towns.logo-on-dark.delete', $town), false);
+
+        $uploaded = $town->logo_on_dark;
+        $this->actingAs($this->makeAdmin())->delete(route('admin.towns.logo-on-dark.delete', $town));
+
+        Storage::disk('public')->assertMissing($uploaded);
+        $this->assertNull($town->fresh()->logo_on_dark);
+        $this->assertSame('images/towns/houston/xplore-houston-logo.png', $town->fresh()->logo);
+    }
+
+    public function test_the_logo_for_dark_backgrounds_must_be_a_png_or_webp(): void
+    {
+        $town = Town::factory()->create(['slug' => 'houston-bc']);
+
+        $this->actingAs($this->makeAdmin())
+            ->put(route('admin.towns.update', $town), $this->payload([
+                'slug' => 'houston-bc',
+                'logo_on_dark' => UploadedFile::fake()->image('logo-white.jpg', 240, 240),
+            ]))
+            ->assertSessionHasErrors('logo_on_dark');
+
+        $this->assertNull($town->fresh()->logo_on_dark);
+    }
+
     public function test_branding_validation_rejects_bad_values(): void
     {
         Town::factory()->create(['landing_path' => 'houston']);

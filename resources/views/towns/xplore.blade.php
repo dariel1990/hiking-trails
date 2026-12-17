@@ -9,6 +9,7 @@
     );
     $heroUrl = $town->heroImageUrl() ?: $town->staticMapUrl(1280, 720, null, false);
     $logoUrl = $town->logoUrl();
+    $logoOnDarkUrl = $town->logoOnDarkUrl();
     $canonical = $town->landingUrl();
     $mapUrl = route('map', ['town' => $town->slug]);
     $mapBackdrop = $town->staticMapUrl(1280, 640, null, false);
@@ -25,13 +26,7 @@
         ->reject(fn ($url) => str_ends_with($url, '.svg'))
         ->unique()->reverse()->take(3)->values()->all();
     /** Everything the header, phone menu and footer link to, in page order. */
-    $navItems = $sections->toBase()->map(fn ($section) => (object) ['anchor' => $section->anchor, 'title' => $section->title, 'icon' => $section->icon]);
-    if ($tours->isNotEmpty()) {
-        $navItems->push((object) ['anchor' => 'tours', 'title' => 'Tours', 'icon' => 'fas fa-route']);
-    }
-    if ($facilities->isNotEmpty()) {
-        $navItems->push((object) ['anchor' => 'facilities', 'title' => 'Facilities', 'icon' => 'fas fa-circle-info']);
-    }
+    $navItems = \App\Http\Controllers\TownLandingController::navItems($sections, $tours->isNotEmpty(), $facilities->isNotEmpty());
 @endphp
 
 @section('title', $pageTitle)
@@ -85,74 +80,11 @@
 @includeIf("towns.themes.{$town->landing_path}")
 
 @section('content')
-<div class="xplore-town bg-white text-stone-800">
+<div class="xplore-town xplore-{{ $town->landing_path }} bg-white text-stone-800">
     <a href="#top" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:shadow-lg">Skip to content</a>
 
     {{-- The town's own header: its logo and name, the page's sections (the one in view marked) and the map --}}
-    <header x-data="xploreNav(@js($navItems->pluck('anchor')->values()))" @keydown.escape.window="open = false"
-            class="sticky top-0 z-50 border-b border-stone-900/5 bg-white/90 backdrop-blur-md">
-        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:h-20">
-            <a href="#top" class="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]">
-                @if($logoUrl)
-                    <img src="{{ $logoUrl }}" alt="" width="44" height="44" class="h-10 w-10 shrink-0 rounded-xl object-contain sm:h-11 sm:w-11">
-                @endif
-                <span class="truncate font-body text-lg font-bold tracking-tight text-stone-900 sm:text-xl">
-                    <span class="text-[var(--brand-primary)]">Xplore</span> {{ $town->name }}
-                </span>
-            </a>
-
-            <nav aria-label="{{ $brandName }}" class="hidden lg:block">
-                <ul class="flex items-center gap-1">
-                    @foreach($navItems as $item)
-                        <li>
-                            <a href="#{{ $item->anchor }}"
-                               :class="active === @js($item->anchor) ? 'bg-[var(--brand-primary)] text-white' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'"
-                               :aria-current="active === @js($item->anchor) ? 'true' : null"
-                               class="rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]">
-                                {{ $item->title }}
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </nav>
-
-            <div class="flex items-center gap-2">
-                <a href="{{ $mapUrl }}"
-                   class="hidden items-center gap-2 rounded-full bg-[var(--brand-primary)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-px hover:brightness-110 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 sm:inline-flex">
-                    <i class="fas fa-map-location-dot" aria-hidden="true"></i>
-                    Open the map
-                </a>
-                <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-expanded="false"
-                        aria-controls="town-menu" aria-label="Menu"
-                        class="inline-flex h-11 w-11 items-center justify-center rounded-full text-stone-700 transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] lg:hidden">
-                    <i class="fas fa-bars text-lg" x-show="!open" aria-hidden="true"></i>
-                    <i class="fas fa-xmark text-lg" x-show="open" x-cloak aria-hidden="true"></i>
-                </button>
-            </div>
-        </div>
-
-        <div id="town-menu" x-show="open" x-cloak x-transition.opacity @click.outside="open = false"
-             class="border-t border-stone-900/5 bg-white lg:hidden">
-            <ul class="mx-auto flex max-w-6xl flex-col px-5 py-3">
-                @foreach($navItems as $item)
-                    <li>
-                        <a href="#{{ $item->anchor }}" @click="open = false"
-                           class="flex items-center gap-3 rounded-xl px-3 py-3 font-medium text-stone-800 transition hover:bg-stone-50">
-                            @if($item->icon)<i class="{{ $item->icon }} w-5 text-[var(--brand-primary)]" aria-hidden="true"></i>@endif
-                            {{ $item->title }}
-                        </a>
-                    </li>
-                @endforeach
-                <li class="pt-2">
-                    <a href="{{ $mapUrl }}"
-                       class="flex items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-3 font-semibold text-white active:scale-[0.98]">
-                        <i class="fas fa-map-location-dot" aria-hidden="true"></i>
-                        Open the map
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </header>
+    @include('towns._xplore-header', ['alpine' => 'xploreNav('.\Illuminate\Support\Js::from($navItems->pluck('anchor')->values()).')'])
 
     <main id="top">
         {{-- Hero: the landscape first, the town's name and welcome on its calm lower edge --}}
@@ -396,8 +328,12 @@
         <div class="mx-auto grid max-w-6xl gap-10 px-5 pt-16 pb-14 sm:grid-cols-2 lg:grid-cols-4">
             <div class="lg:col-span-2">
                 <a href="#top" class="inline-flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                    @if($logoUrl)
-                        <img src="{{ $logoUrl }}" alt="" width="48" height="48" class="h-12 w-12 rounded-xl bg-white/95 object-contain p-1">
+                    @if($logoOnDarkUrl)
+                        <img src="{{ $logoOnDarkUrl }}" alt="" width="48" height="48" loading="lazy" class="xplore-logo-on-dark h-12 w-12 object-contain">
+                    @elseif($logoUrl)
+                        <span class="xplore-logo flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1">
+                            <img src="{{ $logoUrl }}" alt="" width="48" height="48" loading="lazy" class="h-full w-full object-contain">
+                        </span>
                     @endif
                     <span class="font-body text-2xl font-bold"><span class="text-[var(--brand-accent)]">Xplore</span> {{ $town->name }}</span>
                 </a>

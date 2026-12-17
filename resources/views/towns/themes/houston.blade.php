@@ -14,19 +14,23 @@
     .xplore-town section.bg-stone-50 img[class*="ring-"] { --tw-ring-color: #EEF4F3; }
 
     /* Their header: charcoal with white type, the logo shown at its own shape. */
-    .xplore-town > header { background-color: rgb(40 40 41 / 0.96); border-color: rgb(255 255 255 / 0.08); }
-    .xplore-town > header .text-stone-900,
-    .xplore-town > header .text-stone-800,
-    .xplore-town > header .text-stone-700 { color: #ffffff; }
-    .xplore-town > header .text-stone-600 { color: rgb(255 255 255 / 0.8); }
-    .xplore-town > header .hover\:bg-stone-100:hover,
-    .xplore-town > header .hover\:bg-stone-50:hover { background-color: rgb(255 255 255 / 0.1); }
-    .xplore-town > header .hover\:text-stone-900:hover { color: #ffffff; }
-    .xplore-town > header #town-menu { background-color: #282829; border-color: rgb(255 255 255 / 0.08); }
-    .xplore-town > header span.text-\[var\(--brand-primary\)\] { color: var(--brand-accent); }
-    .xplore-town > header a.bg-\[var\(--brand-primary\)\] { background-color: var(--brand-accent); color: #282829; }
-    .xplore-town > header img,
-    .xplore-town footer img[width="48"] { width: auto; height: 3rem; border-radius: 0; background: transparent; padding: 0; }
-    .xplore-town footer img[width="48"] { height: 4.5rem; }
+    .xplore-houston > header { background-color: rgb(40 40 41 / 0.96); border-color: rgb(255 255 255 / 0.08); }
+    .xplore-houston > header .text-stone-900,
+    .xplore-houston > header .text-stone-800,
+    .xplore-houston > header .text-stone-700 { color: #ffffff; }
+    .xplore-houston > header .text-stone-600 { color: rgb(255 255 255 / 0.8); }
+    .xplore-houston > header .hover\:bg-stone-100:hover,
+    .xplore-houston > header .hover\:bg-stone-50:hover { background-color: rgb(255 255 255 / 0.1); }
+    .xplore-houston > header .hover\:text-stone-900:hover { color: #ffffff; }
+    .xplore-houston > header .town-menu { background-color: #282829; border-color: rgb(255 255 255 / 0.08); }
+    .xplore-houston > header span.text-\[var\(--brand-primary\)\] { color: var(--brand-accent); }
+    .xplore-houston > header a.bg-\[var\(--brand-primary\)\] { background-color: var(--brand-accent); color: #282829; }
+    .xplore-houston > header .has-logo-on-dark .xplore-logo { display: none; }
+    .xplore-houston > header .xplore-logo-on-dark { display: block; }
+    /* The white logo sits straight on the charcoal; the coloured one sits in its rounded white square. */
+    .xplore-houston > header .xplore-logo-on-dark { width: auto; height: 3rem; }
+    .xplore-houston > header .xplore-logo { width: 3rem; height: 3rem; }
+    .xplore-houston footer .xplore-logo-on-dark { width: auto; height: 4.5rem; }
+    .xplore-houston footer .xplore-logo { width: 4.5rem; height: 4.5rem; border-radius: 1rem; }
 </style>
 @endpush

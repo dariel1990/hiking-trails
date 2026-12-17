@@ -320,6 +320,23 @@
                        class="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-black file:px-3 file:py-2 file:text-sm file:font-medium file:text-white">
                 <p class="mt-1 text-xs text-muted-foreground">Square PNG or WebP with a transparent background.</p>
             </div>
+
+            <div>
+                <p class="block text-sm font-medium mb-1.5">Logo for dark backgrounds</p>
+                @if($isEdit && $town->logo_on_dark)
+                    <img src="{{ $town->logoOnDarkUrl() }}" alt="" class="mb-2 h-20 w-20 rounded-md border bg-stone-800 object-contain p-1">
+                    @if(\App\Models\Town::isOwnedUpload($town->logo_on_dark))
+                        <button type="button"
+                                onclick="document.getElementById('delete-logo-on-dark-form').submit()"
+                                class="mb-2 block text-sm font-medium text-red-600 hover:underline">
+                            Remove logo for dark backgrounds
+                        </button>
+                    @endif
+                @endif
+                <input type="file" name="logo_on_dark" accept="image/png,image/webp"
+                       class="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-black file:px-3 file:py-2 file:text-sm file:font-medium file:text-white">
+                <p class="mt-1 text-xs text-muted-foreground">A white version for dark headers and footers. Without one, the town logo is shown on a white tile there.</p>
+            </div>
             @if($isEdit)
                 <div class="flex flex-col gap-2 border-t pt-4">
                     <a href="{{ route('admin.towns.sections.index', $town) }}"

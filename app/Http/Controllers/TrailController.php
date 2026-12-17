@@ -412,7 +412,13 @@ class TrailController extends Controller
 
         $freeFacilityId = $this->freeFacilityId($request);
 
-        return view('map', compact('activities', 'mapboxToken', 'focusCoordinates', 'towns', 'initialSeason', 'freeFacilityId'));
+        // Towns whose branding the navigation takes on while the map is on them.
+        $xploreTowns = $towns->filter(fn (Town $town) => $town->hasBrandedPage())->values();
+        $navTown = $xploreTowns->firstWhere('slug', $request->query('town'))
+            ?? $xploreTowns->firstWhere('landing_path', $request->query('from'));
+        $xploreNavItems = $xploreTowns->mapWithKeys(fn (Town $town) => [$town->id => TownLandingController::navItemsFor($town)]);
+
+        return view('map', compact('activities', 'mapboxToken', 'focusCoordinates', 'towns', 'initialSeason', 'freeFacilityId', 'xploreTowns', 'navTown', 'xploreNavItems'));
     }
 
     /**

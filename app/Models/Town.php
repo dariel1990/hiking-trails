@@ -45,6 +45,7 @@ class Town extends Model
         'landing_path',
         'hero_credit',
         'logo',
+        'logo_on_dark',
         'color_secondary',
         'color_accent',
         'welcome_line',
@@ -179,6 +180,12 @@ class Town extends Model
     public function logoUrl(): ?string
     {
         return self::assetUrl($this->logo);
+    }
+
+    /** The logo for dark backgrounds (a white version), when the town has one. */
+    public function logoOnDarkUrl(): ?string
+    {
+        return self::assetUrl($this->logo_on_dark);
     }
 
     public function heroImageUrl(): ?string

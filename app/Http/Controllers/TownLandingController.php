@@ -6,6 +6,7 @@ use App\Models\Town;
 use App\Models\TownSection;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -53,6 +54,42 @@ class TownLandingController extends Controller
                     $section->setRelation('items', $section->listingItems());
                 });
             }
+        );
+    }
+
+    /**
+     * What the town's header links to, in page order: its sections, then Tours
+     * and Facilities when it has any.
+     *
+     * @param  iterable<int, TownSection>  $sections
+     * @return SupportCollection<int, object{anchor: string, title: string, icon: ?string}>
+     */
+    public static function navItems(iterable $sections, bool $hasTours, bool $hasFacilities): SupportCollection
+    {
+        $items = collect($sections)->map(fn (TownSection $section) => (object) ['anchor' => $section->anchor, 'title' => $section->title, 'icon' => $section->icon])->values();
+
+        if ($hasTours) {
+            $items->push((object) ['anchor' => 'tours', 'title' => 'Tours', 'icon' => 'fas fa-route']);
+        }
+
+        if ($hasFacilities) {
+            $items->push((object) ['anchor' => 'facilities', 'title' => 'Facilities', 'icon' => 'fas fa-circle-info']);
+        }
+
+        return $items;
+    }
+
+    /**
+     * The header links for a town's page, for showing its header elsewhere (the map).
+     *
+     * @return SupportCollection<int, object{anchor: string, title: string, icon: ?string}>
+     */
+    public static function navItemsFor(Town $town): SupportCollection
+    {
+        return self::navItems(
+            self::sectionsFor($town),
+            $town->tours()->active()->tours()->exists(),
+            $town->facilities()->active()->exists(),
         );
     }
 

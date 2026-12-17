@@ -410,6 +410,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('towns.hero-image.delete');
         Route::delete('/towns/{town}/logo', [AdminTownController::class, 'destroyLogo'])
             ->name('towns.logo.delete');
+        Route::delete('/towns/{town}/logo-on-dark', [AdminTownController::class, 'destroyLogoOnDark'])
+            ->name('towns.logo-on-dark.delete');
 
         // Sections of a town's branded "Xplore [Town]" page
         Route::post('/towns/{town}/sections/reorder', [AdminTownSectionController::class, 'reorder'])

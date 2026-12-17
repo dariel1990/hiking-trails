@@ -105,7 +105,8 @@ class TownBrandingSeeder extends Seeder
                 'town' => [
                     'landing_path' => 'houston',
                     'branding_enabled' => true,
-                    'logo' => 'images/towns/houston/logo.png',
+                    'logo' => 'images/towns/houston/xplore-houston-logo.png',
+                    'logo_on_dark' => 'images/towns/houston/xplore-houston-logo-white.png',
                     // Aerial of Findlay Falls, from the site's own Houston trail photos.
                     'hero_image' => 'images/towns/heroes/houston.webp',
                     'hero_credit' => null,

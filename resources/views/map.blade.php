@@ -1,6 +1,9 @@
 @extends('layouts.public')
 
 @section('title', 'Interactive Trail Map (Mapbox)')
+@section('nav_town', (string) $navTown?->id)
+
+@include('towns._map-nav-brand')
 
 @push('styles')
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.10.0/mapbox-gl.css" rel="stylesheet" />
@@ -2598,6 +2601,17 @@
     // the map class can both reach it without threading it through calls.
     let spotlitTownId = null;
 
+    // The navigation wears a town's branding while the map is on that town:
+    // the one picked under "By town", else the one this page was opened for.
+    const XPLORE_TOWN_IDS = @json($xploreTowns->pluck('id'));
+    const NAV_TOWN_ID = @json($navTown?->id);
+
+    function updateNavBranding() {
+        const picked = XPLORE_TOWN_IDS.find(id => String(id) === String(spotlitTownId));
+
+        document.getElementById('site-nav')?.setAttribute('data-town-brand', picked ?? NAV_TOWN_ID ?? '');
+    }
+
     let advancedFilters = {
         trailType: '',
         duration: '',
@@ -3700,6 +3714,7 @@
          */
         spotlightTown(townId, { moveCamera = false } = {}) {
             spotlitTownId = townId;
+            updateNavBranding();
 
             const color = townId ? (TOWN_COLORS[townId] || UNASSIGNED_TOWN_COLOR) : null;
 

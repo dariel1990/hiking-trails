@@ -95,7 +95,7 @@
 <body class="font-sans antialiased bg-gray-50">
     @unless(request()->routeIs('login', 'register'))
     <!-- Navigation - Enhanced with XploreSmithers styling -->
-    <nav class="fixed top-0 w-full bg-white/95 backdrop-blur-md shadow-lg z-50 transition-all duration-300 {{ request()->routeIs('map') ? 'max-md:hidden' : '' }}">
+    <nav id="site-nav" data-town-brand="@yield('nav_town')" class="fixed top-0 w-full bg-white/95 backdrop-blur-md shadow-lg z-50 transition-all duration-300 {{ request()->routeIs('map') ? 'max-md:hidden' : '' }}">
         <div class="w-full px-4">
             <div class="flex justify-between items-center h-20">
                 <!-- Logo - Enhanced with brand elements -->
@@ -439,6 +439,7 @@
                 </div>
             </div>
         </div>
+        @stack('nav-town-bar')
     </nav>
     @endunless
 

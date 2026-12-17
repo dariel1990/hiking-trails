@@ -266,6 +266,30 @@ class TownXplorePageTest extends TestCase
             ->assertDontSee('id="xs-pro-modal"', false);
     }
 
+    public function test_a_town_without_a_logo_for_dark_backgrounds_shows_its_logo_on_a_white_tile_in_the_footer(): void
+    {
+        $this->makeTown(['logo' => 'images/towns/placeholders/houston-logo.svg', 'logo_on_dark' => null]);
+
+        $this->get('/houston')
+            ->assertOk()
+            ->assertDontSee('class="has-logo-on-dark', false)
+            ->assertDontSee('class="xplore-logo-on-dark', false)
+            ->assertSeeInOrder(['<header', '<span class="xplore-logo flex', 'rounded-xl bg-white', 'src="'.asset('images/towns/placeholders/houston-logo.svg').'"', '</span>', '</header>'], false)
+            ->assertSeeInOrder(['<footer', '<span class="xplore-logo flex', 'rounded-xl bg-white', 'src="'.asset('images/towns/placeholders/houston-logo.svg').'"', '</span>', '</footer>'], false)
+            ->assertSee('.xplore-houston > header .xplore-logo { width: 3rem; height: 3rem; }', false)
+            ->assertDontSee('border-radius: 0;', false);
+    }
+
+    public function test_a_town_with_a_logo_for_dark_backgrounds_uses_it_in_the_footer(): void
+    {
+        $this->makeTown(['logo' => 'images/towns/placeholders/houston-logo.svg', 'logo_on_dark' => 'images/towns/houston/xplore-houston-logo-white.png']);
+
+        $this->get('/houston')
+            ->assertOk()
+            ->assertSeeInOrder(['<header', 'src="'.asset('images/towns/placeholders/houston-logo.svg').'"', 'src="'.asset('images/towns/houston/xplore-houston-logo-white.png').'"', '</header>'], false)
+            ->assertSeeInOrder(['<footer', 'src="'.asset('images/towns/houston/xplore-houston-logo-white.png').'"', '</footer>'], false);
+    }
+
     public function test_the_store_buttons_are_hidden_inside_the_app(): void
     {
         config([

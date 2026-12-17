@@ -30,6 +30,7 @@ class TownXploreResource extends JsonResource
             'branding' => [
                 'colors' => $this->brandColors(),
                 'logo_url' => $this->logoUrl(),
+                'logo_on_dark_url' => $this->logoOnDarkUrl(),
                 'hero_image_url' => $this->heroImageUrl(),
                 'hero_credit' => $this->hero_credit,
             ],

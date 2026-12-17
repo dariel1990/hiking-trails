@@ -12,6 +12,9 @@ use Illuminate\View\View;
 
 class AdminTownController extends Controller
 {
+    /** The town's logo, and its white version for dark backgrounds. */
+    private const LOGO_FIELDS = ['logo', 'logo_on_dark'];
+
     public function index(Request $request): View
     {
         $search = $request->string('search')->toString();
@@ -70,8 +73,10 @@ class AdminTownController extends Controller
             $town->update(['hero_image' => $this->storeHeroImage($request, $town)]);
         }
 
-        if ($request->hasFile('logo')) {
-            $town->update(['logo' => $this->storeLogo($request, $town)]);
+        foreach (self::LOGO_FIELDS as $field) {
+            if ($request->hasFile($field)) {
+                $town->update([$field => $this->storeLogo($request, $town, $field)]);
+            }
         }
 
         return redirect()->route('admin.towns.index')
@@ -92,9 +97,11 @@ class AdminTownController extends Controller
             $town->update(['hero_image' => $this->storeHeroImage($request, $town)]);
         }
 
-        if ($request->hasFile('logo')) {
-            $this->deleteLogo($town);
-            $town->update(['logo' => $this->storeLogo($request, $town)]);
+        foreach (self::LOGO_FIELDS as $field) {
+            if ($request->hasFile($field)) {
+                $this->deleteLogo($town, $field);
+                $town->update([$field => $this->storeLogo($request, $town, $field)]);
+            }
         }
 
         return redirect()->route('admin.towns.index')->with('success', "{$town->name} updated.");
@@ -103,7 +110,9 @@ class AdminTownController extends Controller
     public function destroy(Town $town): RedirectResponse
     {
         $this->deleteHeroImage($town);
-        $this->deleteLogo($town);
+        foreach (self::LOGO_FIELDS as $field) {
+            $this->deleteLogo($town, $field);
+        }
         $name = $town->name;
         $town->delete();
 
@@ -128,10 +137,18 @@ class AdminTownController extends Controller
 
     public function destroyLogo(Town $town): RedirectResponse
     {
-        $this->deleteLogo($town);
+        $this->deleteLogo($town, 'logo');
         $town->update(['logo' => null]);
 
         return back()->with('success', 'Logo removed.');
+    }
+
+    public function destroyLogoOnDark(Town $town): RedirectResponse
+    {
+        $this->deleteLogo($town, 'logo_on_dark');
+        $town->update(['logo_on_dark' => null]);
+
+        return back()->with('success', 'Logo for dark backgrounds removed.');
     }
 
     /**
@@ -142,7 +159,7 @@ class AdminTownController extends Controller
      */
     private function attributes(TownRequest $request): array
     {
-        $attributes = $request->safe()->except(['hero_image', 'logo', 'is_indexable']);
+        $attributes = $request->safe()->except(['hero_image', ...self::LOGO_FIELDS, 'is_indexable']);
 
         $attributes['is_active'] = $request->boolean('is_active');
         $attributes['branding_enabled'] = $request->boolean('branding_enabled');
@@ -168,15 +185,15 @@ class AdminTownController extends Controller
         }
     }
 
-    private function storeLogo(Request $request, Town $town): string
+    private function storeLogo(Request $request, Town $town, string $field): string
     {
-        return $request->file('logo')->store("towns/{$town->id}", 'public');
+        return $request->file($field)->store("towns/{$town->id}", 'public');
     }
 
-    private function deleteLogo(Town $town): void
+    private function deleteLogo(Town $town, string $field): void
     {
-        if (Town::isOwnedUpload($town->logo)) {
-            Storage::disk('public')->delete($town->logo);
+        if (Town::isOwnedUpload($town->{$field})) {
+            Storage::disk('public')->delete($town->{$field});
         }
     }
 }

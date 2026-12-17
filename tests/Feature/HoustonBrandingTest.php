@@ -88,6 +88,64 @@ class HoustonBrandingTest extends TestCase
             ->assertDontSee('text-transform: uppercase; letter-spacing: -0.02em', false);
     }
 
+    public function test_the_logo_migration_gives_houston_its_xplore_logos(): void
+    {
+        $town = Town::factory()->branded('houston')->create(['name' => 'Houston', 'slug' => 'houston-bc', 'logo' => 'images/towns/houston/logo.png']);
+        $migration = $this->logoMigration();
+        $migration->down();
+        $migration->up();
+
+        $town->refresh();
+        $this->assertSame('images/towns/houston/xplore-houston-logo.png', $town->logo);
+        $this->assertSame('images/towns/houston/xplore-houston-logo-white.png', $town->logo_on_dark);
+        $this->assertFileExists(public_path($town->logo));
+        $this->assertFileExists(public_path($town->logo_on_dark));
+
+        $this->get('/houston')
+            ->assertOk()
+            ->assertSee('<link rel="icon" href="'.asset('images/towns/houston/xplore-houston-logo.png').'">', false)
+            ->assertSeeInOrder(['<header', 'has-logo-on-dark', asset('images/towns/houston/xplore-houston-logo-white.png'), '</header>'], false)
+            ->assertSeeInOrder(['<footer', asset('images/towns/houston/xplore-houston-logo-white.png'), '</footer>'], false)
+            ->assertSee('.xplore-houston > header .has-logo-on-dark .xplore-logo { display: none; }', false);
+
+        $migration->down();
+        $this->assertSame('images/towns/houston/logo.png', $town->fresh()->logo);
+        $migration->up();
+    }
+
+    public function test_the_logo_migration_keeps_a_logo_an_admin_uploaded(): void
+    {
+        $town = Town::factory()->branded('houston')->create(['name' => 'Houston', 'slug' => 'houston-bc']);
+        $migration = $this->logoMigration();
+        $migration->down();
+        $town->forceFill(['logo' => 'towns/3/own.png'])->save();
+
+        $migration->up();
+        $this->assertSame('towns/3/own.png', $town->fresh()->logo);
+        $this->assertSame('images/towns/houston/xplore-houston-logo-white.png', $town->fresh()->logo_on_dark);
+
+        $migration->down();
+        $this->assertSame('towns/3/own.png', $town->fresh()->logo);
+        $migration->up();
+    }
+
+    public function test_the_logo_migration_leaves_other_towns_alone(): void
+    {
+        $burnsLake = Town::factory()->branded('burns-lake')->create(['name' => 'Burns Lake', 'slug' => 'burns-lake-bc', 'logo' => 'images/towns/houston/logo.png']);
+        $migration = $this->logoMigration();
+        $migration->down();
+        $migration->up();
+
+        $burnsLake->refresh();
+        $this->assertSame('images/towns/houston/logo.png', $burnsLake->logo);
+        $this->assertNull($burnsLake->logo_on_dark);
+    }
+
+    private function logoMigration(): Migration
+    {
+        return require glob(database_path('migrations/*_add_logo_on_dark_to_towns_table.php'))[0];
+    }
+
     private function brandingMigration(): Migration
     {
         return require glob(database_path('migrations/*_apply_district_branding_to_houston.php'))[0];
@@ -168,6 +226,51 @@ class HoustonBrandingTest extends TestCase
         ] as $query) {
             $this->get(route('map', $query))->assertOk()->assertViewHas('freeFacilityId', null);
         }
+    }
+
+    public function test_the_map_navigation_takes_on_the_branding_of_the_town_it_is_opened_for(): void
+    {
+        $houston = Town::factory()->branded('houston')->create(['name' => 'Houston', 'slug' => 'houston-bc']);
+        $smithers = Town::factory()->create(['name' => 'Smithers', 'slug' => 'smithers-bc']);
+        $switchedOff = Town::factory()->branded('burns-lake')->create(['name' => 'Burns Lake', 'slug' => 'burns-lake-bc', 'branding_enabled' => false]);
+        TownSection::factory()->for($houston)->create(['title' => 'Hike', 'anchor' => 'hike', 'sort_order' => 1]);
+        TownSection::factory()->for($houston)->create(['title' => 'Fish', 'anchor' => 'fish', 'sort_order' => 2]);
+        TownSection::factory()->for($houston)->create(['title' => 'Hidden', 'anchor' => 'hidden', 'is_visible' => false]);
+        Tour::create(['tour_type' => 'waterfalls', 'is_active' => true, 'town_id' => $houston->id, 'title' => 'Houston Waterfalls Tour', 'slug' => 'houston-waterfalls-tour']);
+
+        foreach ([['town' => 'houston-bc'], ['facility' => 1, 'from' => 'houston']] as $query) {
+            $this->get(route('map', $query))
+                ->assertOk()
+                ->assertSee('data-town-brand="'.$houston->id.'"', false)
+                ->assertSee('data-nav-town="'.$houston->id.'"', false)
+                ->assertSee('class="xplore-town xplore-houston site-nav-town"', false)
+                ->assertSeeInOrder([
+                    'href="'.$houston->landingUrl().'#hike"',
+                    'href="'.$houston->landingUrl().'#fish"',
+                    'href="'.$houston->landingUrl().'#tours"',
+                ], false)
+                ->assertDontSee('#hidden"', false)
+                ->assertDontSee('#facilities"', false)
+                ->assertSee('.xplore-houston > header', false);
+        }
+
+        foreach ([[], ['town' => 'smithers-bc'], ['town' => 'burns-lake-bc'], ['town' => 'nowhere'], ['town' => ['houston-bc']]] as $query) {
+            $this->get(route('map', $query))
+                ->assertOk()
+                ->assertSee('id="site-nav" data-town-brand=""', false)
+                ->assertDontSee('data-nav-town="'.$smithers->id.'"', false)
+                ->assertDontSee('data-nav-town="'.$switchedOff->id.'"', false);
+        }
+    }
+
+    public function test_other_pages_keep_the_normal_navigation(): void
+    {
+        Town::factory()->branded('houston')->create(['name' => 'Houston', 'slug' => 'houston-bc']);
+
+        $this->get('/trails?town=houston-bc')
+            ->assertOk()
+            ->assertSee('id="site-nav" data-town-brand=""', false)
+            ->assertDontSee('data-nav-town', false);
     }
 
     public function test_the_page_hides_tours_and_facilities_when_there_are_none(): void

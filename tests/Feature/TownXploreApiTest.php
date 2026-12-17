@@ -38,6 +38,7 @@ class TownXploreApiTest extends TestCase
             ->assertJsonPath('data.web_url', url('/houston'))
             ->assertJsonPath('data.branding.colors.primary', '#C2410C')
             ->assertJsonPath('data.branding.logo_url', asset('images/towns/placeholders/houston-logo.svg'))
+            ->assertJsonPath('data.branding.logo_on_dark_url', null)
             ->assertJsonPath('data.sections.0.anchor', 'hike')
             ->assertJsonPath('data.sections.0.body_html', '<p><strong>Great</strong> trails.</p>')
             ->assertJsonPath('data.sections.0.app_link.url', route('map', ['town' => 'houston-bc']))
