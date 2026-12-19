@@ -88,6 +88,13 @@
                 </div>
             @endif
 
+            @if(\App\Support\AppClient::isApp())
+                {{-- Google sign-in leaves the app for the phone's browser and never comes back. --}}
+                <p class="mb-5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+                    Signed up with Google or Apple? Update the app to the latest version, or
+                    <a href="{{ route('password.request') }}" class="font-semibold text-forest-700">set a password</a> to sign in here.
+                </p>
+            @else
             {{-- Google --}}
             <a href="{{ route('google.redirect') }}"
                class="w-full inline-flex items-center justify-center gap-3 py-3 px-5 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-forest-400 hover:bg-gray-50 active:scale-[0.99] transition focus:outline-none focus:ring-4 focus:ring-forest-600/10">
@@ -105,6 +112,7 @@
                 <span class="text-[11px] font-medium uppercase tracking-wider text-gray-400">or with email</span>
                 <span class="h-px flex-1 bg-gray-200"></span>
             </div>
+            @endif
 
             <form class="space-y-4" method="POST" action="{{ route('login.post') }}" x-data="{ showPassword: false }">
                 @csrf

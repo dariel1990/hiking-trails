@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\AuthenticateAppUser;
 use App\Http\Middleware\SharePendingLegalDocuments;
 use App\Http\Middleware\VerifyAppKey;
 use App\Support\DeveloperAlert;
 use App\Support\UploadLimits;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -30,8 +32,16 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->web(append: [
+            AuthenticateAppUser::class,
             SharePendingLegalDocuments::class,
         ]);
+
+        // Laravel runs `auth` ahead of appended middleware, so the app's user has
+        // to be placed before it explicitly.
+        $middleware->prependToPriorityList(
+            before: AuthenticatesRequests::class,
+            prepend: AuthenticateAppUser::class,
+        );
 
         // Stripe posts server-to-server; it can't carry a CSRF token (verified by signature).
         $middleware->validateCsrfTokens(except: [

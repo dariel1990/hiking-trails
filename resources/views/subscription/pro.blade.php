@@ -139,7 +139,12 @@
                 </div>
             </div>
 
-            @guest
+            @if(\App\Support\AppClient::isApp())
+                <div class="mt-8 bg-white/5 ring-1 ring-white/10 rounded-2xl p-6 text-center xs-pro-rise">
+                    <h2 class="text-lg font-semibold">Manage Pro in the app</h2>
+                    <p class="mt-1 text-sm text-white/60">Open your Profile in the app to see your plan.</p>
+                </div>
+            @elseguest
                 {{-- Guests: sign in first --}}
                 <div class="mt-8 bg-white/5 ring-1 ring-white/10 rounded-2xl p-6 text-center xs-pro-rise">
                     <h2 class="text-lg font-semibold">Sign in to subscribe</h2>
@@ -152,7 +157,7 @@
                 <div x-data="{ plan: 'annual' }" class="mt-8 xs-pro-rise">
                     @include('subscription._pro-pricing')
                 </div>
-            @endguest
+            @endif
         </div>
     @endif
 </div>

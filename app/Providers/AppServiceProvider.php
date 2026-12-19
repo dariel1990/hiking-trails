@@ -2,10 +2,13 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\AuthenticateAppUser;
 use App\Models\Town;
 use App\View\Composers\EventPageComposer;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -18,6 +21,14 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(300)->by($request->user()?->id ?: $request->ip());
+        });
+
+        // Signing in on the website itself makes the session a normal one again;
+        // AuthenticateAppUser re-marks it after signing in from an app token.
+        Event::listen(function (Login $event): void {
+            if (request()->hasSession()) {
+                request()->session()->forget(AuthenticateAppUser::SESSION_KEY);
+            }
         });
 
         // Public content endpoints (no app key, called by the website map JS).

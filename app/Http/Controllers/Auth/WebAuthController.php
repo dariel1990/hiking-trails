@@ -19,7 +19,7 @@ class WebAuthController extends Controller
     public function showLogin(): View|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route('home');
+            return redirect()->intended(route('home'));
         }
 
         return view('auth.login');
@@ -51,7 +51,7 @@ class WebAuthController extends Controller
     public function showRegister(LegalDocumentService $legalDocuments): View|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route('home');
+            return redirect()->intended(route('home'));
         }
 
         return view('auth.register', [

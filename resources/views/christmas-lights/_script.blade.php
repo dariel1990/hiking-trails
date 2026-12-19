@@ -77,7 +77,11 @@ function lightsContest(config) {
                 const data = await res.json().catch(() => ({}));
 
                 if (res.status === 401) { window.location.href = this.signInUrl; return; }
-                if (res.status === 419) { this.showToast('Your session expired. Refresh the page and try again.', true); return; }
+                if (res.status === 419) {
+                    this.showToast('Refreshing the page. Please vote again in a moment.', true);
+                    setTimeout(() => window.location.reload(), 1200);
+                    return;
+                }
                 if (res.status === 429) { this.showToast('Slow down a little and try again in a minute.', true); return; }
                 if (!res.ok) { throw new Error(data.errors?.entry_id?.[0] || data.message || 'Your vote could not be saved.'); }
 

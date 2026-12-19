@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\AuthenticateAppUser;
 use App\Models\Trail;
 use App\Models\TrailMedia;
 use App\Models\TrailVisit;
@@ -14,9 +15,9 @@ class AdminController extends Controller
     /**
      * Show admin login form
      */
-    public function loginForm()
+    public function loginForm(Request $request)
     {
-        if (Auth::check() && Auth::user()->isAdmin()) {
+        if (Auth::check() && Auth::user()->isAdmin() && ! AuthenticateAppUser::isAppSession($request)) {
             return redirect()->route('admin.dashboard');
         }
 
@@ -28,7 +29,7 @@ class AdminController extends Controller
      */
     public function login(Request $request)
     {
-        if (Auth::check() && Auth::user()->isAdmin()) {
+        if (Auth::check() && Auth::user()->isAdmin() && ! AuthenticateAppUser::isAppSession($request)) {
             return redirect()->route('admin.dashboard');
         }
 

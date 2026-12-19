@@ -8,7 +8,8 @@
     $modalIsPro = (bool) auth()->user()?->hasActiveProEntitlement();
 @endphp
 
-@unless($modalIsPro)
+{{-- The apps sell Pro through their own stores, so web plans never show there. --}}
+@unless($modalIsPro || \App\Support\AppClient::isApp())
 <style>
     @keyframes xsProFadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes xsProSlideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }

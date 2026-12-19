@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Subscription\CheckoutRequest;
 use App\Services\RegionalPricingService;
 use App\Services\StripeSubscriptionService;
+use App\Support\AppClient;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,6 +42,11 @@ class WebSubscriptionController extends Controller
     {
         if (! subscriptions_enabled()) {
             return redirect()->route('home');
+        }
+
+        // The app stores don't allow selling through the website inside the apps.
+        if (AppClient::isApp($request)) {
+            return redirect()->route('pro.show');
         }
 
         $user = $request->user();
