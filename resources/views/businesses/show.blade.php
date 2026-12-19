@@ -235,12 +235,15 @@
     <div class="absolute inset-0 flex items-end z-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 w-full">
             <nav class="mb-6">
-                <a href="{{ route('businesses.public.index') }}"
+                @php
+                    $appTown = \App\Support\AppClient::townMode();
+                @endphp
+                <a href="{{ $appTown?->landingUrl() ?? route('businesses.public.index') }}"
                    class="inline-flex items-center text-white/90 hover:text-white text-sm font-medium transition-colors group">
                     <svg class="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
                     </svg>
-                    Back to Local Businesses
+                    Back to {{ $appTown ? "Xplore {$appTown->name}" : 'Local Businesses' }}
                 </a>
             </nav>
 
@@ -538,7 +541,8 @@
 </section>
 @endif
 
-{{-- ── CTA ── --}}
+{{-- ── CTA ── (the whole region's lists, so not in a town's app mode) --}}
+@unless($appTown)
 <section class="section cta-section">
     <div class="max-w-4xl mx-auto px-4 text-center">
         <h2 class="text-4xl font-bold text-white mb-6">Explore More of Smithers</h2>
@@ -555,6 +559,7 @@
         </div>
     </div>
 </section>
+@endunless
 
 {{-- Lightbox carousel --}}
 <div id="lightbox" class="lightbox" onclick="closeLightbox()">

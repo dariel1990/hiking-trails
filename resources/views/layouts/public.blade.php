@@ -494,7 +494,7 @@
     </main>
 
 
-    @unless(request()->routeIs('map') || request()->routeIs('trail-networks.show') || request()->routeIs('admin.login') || request()->routeIs('login', 'register'))
+    @unless(request()->routeIs('map') || request()->routeIs('trail-networks.show') || request()->routeIs('admin.login') || request()->routeIs('login', 'register') || \App\Support\AppClient::townMode())
     <!-- Enhanced Footer inspired by XploreSmithers -->
     <footer class="bg-gray-900 text-white relative overflow-hidden" style="background: linear-gradient(135deg, #2C5F5D 0%, #1a2e2e 100%);">
         <!-- Subtle background pattern -->

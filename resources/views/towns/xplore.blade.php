@@ -84,7 +84,9 @@
     <a href="#top" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:shadow-lg">Skip to content</a>
 
     {{-- The town's own header: its logo and name, the page's sections (the one in view marked) and the map --}}
-    @include('towns._xplore-header', ['alpine' => 'xploreNav('.\Illuminate\Support\Js::from($navItems->pluck('anchor')->values()).')'])
+    @include(\App\Support\AppClient::townMode() ? 'towns._xplore-section-bar' : 'towns._xplore-header', [
+        'alpine' => 'xploreNav('.\Illuminate\Support\Js::from($navItems->pluck('anchor')->values()).')',
+    ])
 
     <main id="top">
         {{-- Hero: the landscape first, the town's name and welcome on its calm lower edge --}}

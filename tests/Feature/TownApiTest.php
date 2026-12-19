@@ -65,6 +65,7 @@ class TownApiTest extends TestCase
             'welcome_line' => 'Naturally Amazing.',
             'logo' => 'images/towns/houston/logo.png',
             'hero_image' => 'images/towns/heroes/houston.webp',
+            'website_url' => 'https://houston.ca',
         ]);
 
         $this->getJson('/api/towns')
@@ -77,6 +78,7 @@ class TownApiTest extends TestCase
                 'logo_url' => asset('images/towns/houston/logo.png'),
                 'hero_image_url' => asset('images/towns/heroes/houston.webp'),
                 'colors' => ['primary' => '#485D53', 'secondary' => '#282829', 'accent' => '#ACE3EF'],
+                'website_url' => 'https://houston.ca',
             ]);
     }
 

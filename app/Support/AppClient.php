@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Town;
 use Illuminate\Http\Request;
 
 class AppClient
@@ -21,5 +22,33 @@ class AppClient
         $request ??= request();
 
         return visitor_in_native_app((string) $request->userAgent());
+    }
+
+    /**
+     * The town the app is showing as its own ("Houston mode"), from the
+     * "XploreTown/houston" token the apps add to their user agent. The app then
+     * supplies the header and the way back, so pages leave out the site's own.
+     * Null in browsers, in older app versions and for a town without a live page.
+     */
+    public static function townMode(?Request $request = null): ?Town
+    {
+        $request ??= request();
+
+        if (! $request->attributes->has('app_town_mode')) {
+            $request->attributes->set('app_town_mode', self::resolveTownMode($request));
+        }
+
+        return $request->attributes->get('app_town_mode');
+    }
+
+    private static function resolveTownMode(Request $request): ?Town
+    {
+        if (! self::isApp($request) || ! preg_match('#\bXploreTown/([a-z0-9-]+)#', (string) $request->userAgent(), $match)) {
+            return null;
+        }
+
+        $town = Town::query()->firstWhere('landing_path', $match[1]);
+
+        return $town?->hasBrandedPage() ? $town : null;
     }
 }

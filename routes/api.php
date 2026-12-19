@@ -426,6 +426,7 @@ Route::withoutMiddleware(VerifyAppKey::class)->middleware('throttle:public-api')
                     'logo_url' => $town->logoUrl(),
                     'hero_image_url' => $town->heroImageUrl(),
                     'colors' => $town->brandColors(),
+                    'website_url' => $town->website_url,
                 ] : null,
             ]);
     });
