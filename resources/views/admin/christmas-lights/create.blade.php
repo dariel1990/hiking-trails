@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'New Christmas Lights Contest')
-@section('page-title', 'Christmas Lights')
+@section('title', 'New Christmas Contest')
+@section('page-title', 'Christmas Contests')
 
 @section('content')
 <div class="mx-auto max-w-3xl space-y-6">

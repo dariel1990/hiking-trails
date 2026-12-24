@@ -12,8 +12,9 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
- * A yearly Christmas Lights Contest: houses entered by email, voted on by
- * signed-in users on /christmas-lights. One vote per user per contest.
+ * A Christmas contest voted on by signed-in users, one vote per user per
+ * contest. The type decides the page and wording (config/contests.php): houses
+ * on /christmas-lights, or truck parade floats on /truck-parade-vote.
  */
 class LightsContest extends Model
 {
@@ -22,10 +23,20 @@ class LightsContest extends Model
 
     public const CURRENT_CACHE_KEY = 'lights_contest.current_id';
 
+    public const TYPE_CHRISTMAS_LIGHTS = 'christmas_lights';
+
+    public const TYPE_TRUCK_PARADE = 'truck_parade';
+
+    protected $attributes = [
+        'type' => self::TYPE_CHRISTMAS_LIGHTS,
+    ];
+
     protected $fillable = [
+        'type',
         'title',
         'slug',
         'description',
+        'photo_credit',
         'voting_starts_at',
         'voting_ends_at',
         'is_published',
@@ -44,13 +55,13 @@ class LightsContest extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget(self::CURRENT_CACHE_KEY));
-        static::deleted(fn () => Cache::forget(self::CURRENT_CACHE_KEY));
+        static::saved(fn (LightsContest $contest) => Cache::forget(self::currentCacheKey($contest->type)));
+        static::deleted(fn (LightsContest $contest) => Cache::forget(self::currentCacheKey($contest->type)));
     }
 
     public function entries(): HasMany
     {
-        return $this->hasMany(LightsContestEntry::class)->orderBy('sort_order')->orderBy('entry_number');
+        return $this->hasMany(LightsContestEntry::class)->chaperone('contest')->orderBy('sort_order')->orderBy('entry_number');
     }
 
     public function votes(): HasMany
@@ -67,37 +78,85 @@ class LightsContest extends Model
     }
 
     /**
-     * The contest shown on /christmas-lights: the latest published one.
+     * The contest shown on the type's page: the latest published one.
      * The id is cached so the nav link costs no query on every page.
      */
-    public static function current(): ?self
+    public static function current(string $type = self::TYPE_CHRISTMAS_LIGHTS): ?self
     {
-        $id = self::currentId();
+        $id = self::currentId($type);
 
         return $id ? self::query()->published()->find($id) : null;
     }
 
-    public static function hasCurrent(): bool
+    public static function hasCurrent(string $type = self::TYPE_CHRISTMAS_LIGHTS): bool
     {
-        return self::currentId() > 0;
+        return self::currentId($type) > 0;
     }
 
-    private static function currentId(): int
+    /**
+     * @return array<int, string>
+     */
+    public static function types(): array
     {
-        return (int) Cache::rememberForever(self::CURRENT_CACHE_KEY, fn () => self::query()
+        return array_keys(config('contests'));
+    }
+
+    private static function currentCacheKey(string $type): string
+    {
+        return self::CURRENT_CACHE_KEY.'.'.$type;
+    }
+
+    private static function currentId(string $type): int
+    {
+        return (int) Cache::rememberForever(self::currentCacheKey($type), fn () => self::query()
             ->published()
+            ->where('type', $type)
             ->orderByDesc('voting_starts_at')
             ->value('id') ?? 0);
     }
 
+    /**
+     * Text for this type of contest from config/contests.php.
+     *
+     * @param  array<string, string>  $replace
+     */
+    public function wording(string $key, array $replace = []): string
+    {
+        return __(config('contests.'.$this->type.'.'.$key), $replace);
+    }
+
+    /**
+     * Whether entries are places people can visit (houses), with an address and map pin.
+     */
+    public function hasAddresses(): bool
+    {
+        return (bool) config('contests.'.$this->type.'.has_address');
+    }
+
+    /**
+     * The contest's own public link, e.g. /christmas-lights/2026.
+     */
+    public function publicUrl(): string
+    {
+        return route($this->wording('route').'.show', $this);
+    }
+
+    /**
+     * The page for the latest contest of this type, e.g. /christmas-lights.
+     */
+    public function pageUrl(): string
+    {
+        return route($this->wording('route'));
+    }
+
     public function hasStarted(): bool
     {
-        return now()->greaterThanOrEqualTo($this->voting_starts_at);
+        return $this->voting_starts_at !== null && now()->greaterThanOrEqualTo($this->voting_starts_at);
     }
 
     public function hasEnded(): bool
     {
-        return now()->greaterThanOrEqualTo($this->voting_ends_at);
+        return $this->voting_ends_at !== null && now()->greaterThanOrEqualTo($this->voting_ends_at);
     }
 
     public function isVotingOpen(): bool
@@ -114,7 +173,7 @@ class LightsContest extends Model
     }
 
     /**
-     * 'upcoming', 'open' or 'closed'.
+     * 'upcoming', 'open' or 'closed'. A draft without dates is 'upcoming'.
      */
     public function status(): string
     {
@@ -125,14 +184,14 @@ class LightsContest extends Model
         };
     }
 
-    public function localStartsAt(): Carbon
+    public function localStartsAt(): ?Carbon
     {
-        return $this->voting_starts_at->copy()->timezone(config('app.local_timezone'));
+        return $this->voting_starts_at?->copy()->timezone(config('app.local_timezone'));
     }
 
-    public function localEndsAt(): Carbon
+    public function localEndsAt(): ?Carbon
     {
-        return $this->voting_ends_at->copy()->timezone(config('app.local_timezone'));
+        return $this->voting_ends_at?->copy()->timezone(config('app.local_timezone'));
     }
 
     public static function uniqueSlug(string $title, ?int $ignoreId = null): string

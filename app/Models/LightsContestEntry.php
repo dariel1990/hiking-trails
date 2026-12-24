@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * One house in a Christmas Lights Contest, with its photos.
+ * One entry in a Christmas contest (a house or a parade float), with its photos.
  */
 class LightsContestEntry extends Model
 {
@@ -72,13 +72,13 @@ class LightsContestEntry extends Model
     }
 
     /**
-     * "#3 · The Hendersons", or just "Entry #3".
+     * "#3 · The Hendersons", or just "Entry #3" ("Float #3" in the truck parade).
      */
     public function label(): string
     {
         return $this->display_name
             ? '#'.$this->entry_number.' · '.$this->display_name
-            : 'Entry #'.$this->entry_number;
+            : $this->contest->wording('entry_label').' #'.$this->entry_number;
     }
 
     public function isMappable(): bool

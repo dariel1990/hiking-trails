@@ -9,6 +9,6 @@ class UpdateLightsContestEntryRequest extends StoreLightsContestEntryRequest
      */
     public function rules(): array
     {
-        return self::entryRules($this->route('contest')->id, $this->route('entry')->id);
+        return self::entryRules($this->route('contest'), $this->route('entry')->id);
     }
 }

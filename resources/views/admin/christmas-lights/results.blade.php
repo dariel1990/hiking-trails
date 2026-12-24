@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Results — '.$contest->title)
-@section('page-title', 'Christmas Lights')
+@section('page-title', 'Christmas Contests')
 
 @section('content')
 @php $maxVotes = max(1, (int) $entries->max('votes_count')); @endphp

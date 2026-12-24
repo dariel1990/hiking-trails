@@ -18,15 +18,15 @@
 @endphp
 <div class="grid gap-6 lg:grid-cols-5">
     <div class="lg:col-span-3 space-y-6">
-        {{-- House --}}
+        {{-- House or float --}}
         <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
             <div class="px-5 py-4 border-b">
-                <h3 class="text-base font-semibold leading-none tracking-tight">House</h3>
+                <h3 class="text-base font-semibold leading-none tracking-tight">{{ ucfirst($contest->wording('noun')) }}</h3>
             </div>
             <div class="p-5 space-y-4">
                 <div class="grid gap-4 sm:grid-cols-3">
                     <div class="space-y-1.5">
-                        <label for="entry_number" class="text-sm font-medium leading-none">Entry # <span class="text-red-500">*</span></label>
+                        <label for="entry_number" class="text-sm font-medium leading-none">{{ $contest->wording('entry_label') }} # <span class="text-red-500">*</span></label>
                         <input type="number" name="entry_number" id="entry_number" min="1" max="9999" required class="{{ $inputClass }}"
                             value="{{ old('entry_number', $entry?->entry_number ?? $nextNumber) }}">
                         @error('entry_number') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
@@ -34,11 +34,12 @@
                     <div class="space-y-1.5 sm:col-span-2">
                         <label for="display_name" class="text-sm font-medium leading-none">Name on the page</label>
                         <input type="text" name="display_name" id="display_name" maxlength="120" class="{{ $inputClass }}"
-                            value="{{ old('display_name', $entry?->display_name) }}" placeholder="Optional, e.g. The Hendersons">
+                            value="{{ old('display_name', $entry?->display_name) }}" placeholder="{{ $contest->hasAddresses() ? 'Optional, e.g. The Hendersons' : 'Optional: the business, group or driver' }}">
                         @error('display_name') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
+                @if($contest->hasAddresses())
                 <div class="space-y-1.5">
                     <label for="address" class="text-sm font-medium leading-none">Address <span class="text-red-500">*</span></label>
                     <div class="flex gap-2">
@@ -62,11 +63,12 @@
                         value="{{ old('longitude', $entry?->longitude) }}">
                 </div>
                 @error('latitude') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+                @endif
 
                 <div class="space-y-1.5">
                     <label for="description" class="text-sm font-medium leading-none">Note</label>
                     <textarea name="description" id="description" rows="2" maxlength="1000"
-                        placeholder="Optional: anything the owners wrote about their display"
+                        placeholder="Optional: anything to say about this {{ $contest->wording('noun') }}"
                         class="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ old('description', $entry?->description) }}</textarea>
                     @error('description') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
@@ -139,6 +141,7 @@
                         <span class="block text-xs text-muted-foreground">Hidden entries can't be voted for.</span>
                     </span>
                 </label>
+                @if($contest->hasAddresses())
                 <label class="flex items-start gap-2">
                     <input type="hidden" name="show_address" value="0">
                     <input type="checkbox" name="show_address" value="1" class="mt-0.5 h-4 w-4 rounded border-input"
@@ -148,6 +151,7 @@
                         <span class="block text-xs text-muted-foreground">Turn off if the owners didn't want their address public.</span>
                     </span>
                 </label>
+                @endif
             </div>
         </div>
     </div>

@@ -93,9 +93,9 @@
 
 @includeWhen($xploreTowns->isNotEmpty(), 'towns._home-choose')
 
-@if($lightsContest)
-    @include('christmas-lights._home-promo')
-@endif
+@foreach($contests as $contest)
+    @include('christmas-lights._home-promo', ['lightsContest' => $contest])
+@endforeach
 
 <!-- Values Section - XploreSmithers inspired -->
 <section class="section bg-white">

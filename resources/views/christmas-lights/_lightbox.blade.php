@@ -34,10 +34,10 @@
         </template>
     </div>
 
-    <div class="flex justify-center px-4 pb-6" x-show="status === 'open'">
+    <div class="flex justify-center px-4 pb-6" x-show="status === 'open' && !isPreview">
         <button type="button" @click="vote(lightbox.entryId)" :disabled="submitting"
             class="lights-vote-btn inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
             :class="{ 'is-voted': votedEntryId === lightbox.entryId }"
-            x-text="isGuest ? 'Sign in to vote' : (votedEntryId === lightbox.entryId ? '✓ Your vote' : 'Vote for this house')"></button>
+            x-text="isGuest ? 'Sign in to vote' : (votedEntryId === lightbox.entryId ? '✓ Your vote' : `Vote for this ${noun}`)"></button>
     </div>
 </div>

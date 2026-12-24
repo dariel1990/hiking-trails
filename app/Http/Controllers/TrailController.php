@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -90,25 +91,25 @@ class TrailController extends Controller
 
         $xploreTowns = $towns->filter(fn (Town $town) => $town->hasBrandedPage())->values();
 
-        $lightsContest = $this->homeLightsContest();
+        $contests = $this->homeContests();
 
-        return view('home', compact('featuredTrails', 'recentTrails', 'stats', 'activities', 'mapboxToken', 'towns', 'xploreTowns', 'lightsContest'));
+        return view('home', compact('featuredTrails', 'recentTrails', 'stats', 'activities', 'mapboxToken', 'towns', 'xploreTowns', 'contests'));
     }
 
     /**
-     * The Christmas Lights Contest to promote on the home page, with its active
+     * The Christmas contests to promote on the home page, with their active
      * entries and photos. Hidden a month after voting closes so last year's
-     * contest doesn't linger.
+     * contests don't linger.
+     *
+     * @return Collection<int, LightsContest>
      */
-    private function homeLightsContest(): ?LightsContest
+    private function homeContests(): Collection
     {
-        $contest = LightsContest::current();
-
-        if (! $contest || $contest->voting_ends_at->lt(now()->subDays(30))) {
-            return null;
-        }
-
-        return $contest->load(['entries' => fn ($query) => $query->active()->with('photos')]);
+        return collect(LightsContest::types())
+            ->map(fn (string $type) => LightsContest::current($type))
+            ->filter(fn (?LightsContest $contest) => $contest?->voting_ends_at?->gte(now()->subDays(30)))
+            ->each(fn (LightsContest $contest) => $contest->load(['entries' => fn ($query) => $query->active()->with('photos')]))
+            ->values();
     }
 
     /**

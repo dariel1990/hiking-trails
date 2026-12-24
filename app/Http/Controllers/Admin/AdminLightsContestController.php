@@ -13,8 +13,8 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Admin for Christmas Lights Contests: the contest's dates and publishing,
- * its entries (houses), and the live vote tally.
+ * Admin for the Christmas contests (lights and truck parade): the contest's
+ * dates and publishing, its entries (houses or floats), and the live tally.
  */
 class AdminLightsContestController extends Controller
 {
@@ -22,6 +22,7 @@ class AdminLightsContestController extends Controller
     {
         $contests = LightsContest::query()
             ->withCount(['entries', 'votes'])
+            ->orderByRaw('voting_starts_at is null desc')
             ->orderByDesc('voting_starts_at')
             ->get();
 

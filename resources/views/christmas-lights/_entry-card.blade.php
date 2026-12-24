@@ -1,4 +1,4 @@
-{{-- One house: photo carousel, address, directions and the vote button. Expects $entry. --}}
+{{-- One house or float: photo carousel, address and directions (houses only) and the vote button. Expects $entry. --}}
 @php
     $photos = $entry->photos;
 @endphp
@@ -11,7 +11,7 @@
         @forelse($photos as $index => $photo)
             <button type="button" class="absolute inset-0 h-full w-full" x-show="slide === {{ $index }}" @if($index > 0) x-cloak @endif
                 @click="openLightbox({{ $entry->id }}, {{ $index }})" aria-label="View photo {{ $index + 1 }} of {{ $entry->label() }} full size">
-                <img src="{{ $photo->url }}" alt="Christmas lights at {{ $entry->label() }}, photo {{ $index + 1 }}"
+                <img src="{{ $photo->url }}" alt="{{ $contest->wording('photo_alt', ['label' => $entry->label()]) }}, photo {{ $index + 1 }}"
                     class="h-full w-full object-cover" loading="lazy" decoding="async">
             </button>
         @empty
@@ -62,7 +62,7 @@
             <button type="button"
                 class="lights-vote-btn inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition"
                 :class="{ 'is-voted': votedEntryId === {{ $entry->id }} }"
-                :disabled="status !== 'open' || submitting"
+                :disabled="isPreview || status !== 'open' || submitting"
                 @click="vote({{ $entry->id }})">
                 <template x-if="status === 'upcoming'"><span>Voting opens soon</span></template>
                 <template x-if="status === 'closed'"><span>Voting closed</span></template>
@@ -87,11 +87,13 @@
                 </a>
             @endif
 
+            @unless($isPreview)
             <button type="button" @click="share({{ $entry->id }})"
                 class="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full border border-gray-200 text-forest-700 transition hover:border-forest-600 hover:text-forest-900"
                 title="Share {{ $entry->label() }}" aria-label="Share {{ $entry->label() }}">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
             </button>
+            @endunless
         </div>
     </div>
 </article>

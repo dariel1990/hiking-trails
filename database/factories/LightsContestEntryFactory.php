@@ -33,6 +33,19 @@ class LightsContestEntryFactory extends Factory
         ];
     }
 
+    /**
+     * A truck parade float: no address or map pin.
+     */
+    public function paradeFloat(): static
+    {
+        return $this->state(fn () => [
+            'address' => null,
+            'latitude' => null,
+            'longitude' => null,
+            'show_address' => false,
+        ]);
+    }
+
     public function inactive(): static
     {
         return $this->state(fn () => ['is_active' => false]);

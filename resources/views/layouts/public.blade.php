@@ -114,7 +114,11 @@
                 
 
                 @php
-                    $showLightsContest = \App\Models\LightsContest::hasCurrent();
+                    $contestLinks = collect(config('contests'))
+                        ->filter(fn (array $contest, string $type) => \App\Models\LightsContest::hasCurrent($type))
+                        ->map(fn (array $contest) => ['icon' => $contest['menu_icon'], 'label' => $contest['menu_label'], 'url' => route($contest['route']), 'active' => request()->routeIs($contest['route'], $contest['route'].'.*'), 'badge' => 'Live'])
+                        ->values()
+                        ->all();
                     $navGroups = [
                         [
                             'label' => 'Xplore',
@@ -127,13 +131,11 @@
                         ],
                         [
                             'label' => 'Things to Do',
-                            'items' => array_values(array_filter([
+                            'items' => [
                                 ['icon' => 'fa-route', 'label' => 'Tours', 'url' => route('tours.index'), 'active' => request()->routeIs('tours.*')],
                                 ['icon' => 'fa-calendar-days', 'label' => 'Events', 'url' => route('local-events.index'), 'active' => request()->routeIs('local-events.*', 'christmas-parade')],
-                                $showLightsContest
-                                    ? ['icon' => 'fa-holly-berry', 'label' => 'Christmas Lights', 'url' => route('christmas-lights'), 'active' => request()->routeIs('christmas-lights*'), 'badge' => 'Live']
-                                    : null,
-                            ])),
+                                ...$contestLinks,
+                            ],
                         ],
                     ];
                     foreach ($navGroups as $navGroupIndex => $navGroup) {

@@ -1,13 +1,13 @@
 <script>
 /**
- * Share sheet state for the Christmas Lights Contest, spread into an Alpine
+ * Share sheet state for the Christmas contests, spread into an Alpine
  * component next to the christmas-lights._share partial. Uses the native
  * share sheet where there is one (iOS, mobile browsers), otherwise our own
  * (Android app WebView, desktop).
  */
-function lightsShareText(contestTitle, status) {
+function lightsShareText(contestTitle, status, noun) {
     return status === 'open'
-        ? `Vote for your favourite house in the ${contestTitle}! 🎄`
+        ? `Vote for your favourite ${noun} in the ${contestTitle}! 🎄`
         : `Check out the ${contestTitle}! 🎄`;
 }
 

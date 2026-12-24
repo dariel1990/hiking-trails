@@ -60,6 +60,19 @@ class LightsContestFactory extends Factory
         return $this->ended()->state(fn () => ['results_published' => true]);
     }
 
+    public function truckParade(): static
+    {
+        return $this->state(fn () => ['type' => LightsContest::TYPE_TRUCK_PARADE]);
+    }
+
+    /**
+     * A draft whose voting dates have not been chosen yet.
+     */
+    public function withoutDates(): static
+    {
+        return $this->unpublished()->state(fn () => ['voting_starts_at' => null, 'voting_ends_at' => null]);
+    }
+
     public function unpublished(): static
     {
         return $this->state(fn () => ['is_published' => false]);

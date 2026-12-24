@@ -1,10 +1,12 @@
 @extends('layouts.admin')
 
 @section('title', 'Edit '.$entry->label())
-@section('page-title', 'Christmas Lights')
+@section('page-title', 'Christmas Contests')
 
 @section('content')
-<link href="https://api.mapbox.com/mapbox-gl-js/v3.10.0/mapbox-gl.css" rel="stylesheet">
+@if($contest->hasAddresses())
+    <link href="https://api.mapbox.com/mapbox-gl-js/v3.10.0/mapbox-gl.css" rel="stylesheet">
+@endif
 <div class="space-y-6">
     <div class="flex items-center gap-4">
         <a href="{{ route('admin.christmas-lights.edit', $contest) }}"

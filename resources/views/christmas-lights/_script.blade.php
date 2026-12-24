@@ -1,7 +1,7 @@
 @include('christmas-lights._share-script')
 <script>
 /**
- * Christmas Lights Contest page: voting, countdown, photo viewer, sharing
+ * Christmas contest page (houses or parade floats): voting, countdown, photo viewer, sharing
  * and scrolling to an entry (from the map, the podium, the sticky bar or a
  * shared #entry-N link).
  */
@@ -29,20 +29,22 @@ function lightsContest(config) {
         },
 
         /**
-         * Share the contest, or one house when given its entry id.
+         * Share the contest, or one entry when given its entry id.
          */
         share(entryId = null) {
             const url = entryId ? `${this.shareUrl}#entry-${entryId}` : this.shareUrl;
             const title = entryId ? this.labels[entryId] : this.contestTitle;
             const text = entryId
                 ? `Check out ${this.labels[entryId]} in the ${this.contestTitle}! 🎄`
-                : lightsShareText(this.contestTitle, this.status);
+                : lightsShareText(this.contestTitle, this.status, this.noun);
 
             this.openShare({ url, title, text });
         },
 
         tick() {
-            const target = new Date(this.status === 'upcoming' ? this.startsAt : this.endsAt).getTime();
+            const date = this.status === 'upcoming' ? this.startsAt : this.endsAt;
+            if (!date) { return; } // A draft without voting dates.
+            const target = new Date(date).getTime();
             const total = Math.max(0, target - Date.now());
             this.countdown = {
                 total,
@@ -58,7 +60,7 @@ function lightsContest(config) {
         },
 
         async vote(entryId) {
-            if (this.status !== 'open' || this.submitting || !entryId) { return; }
+            if (this.isPreview || this.status !== 'open' || this.submitting || !entryId) { return; }
             if (this.isGuest) { window.location.href = this.signInUrl; return; }
             if (!this.isVerified) { window.location.href = this.verifyUrl; return; }
             if (this.votedEntryId === entryId) { this.showToast('This is already your vote. 🎄'); return; }

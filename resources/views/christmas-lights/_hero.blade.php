@@ -32,7 +32,7 @@
                 @endswitch
             </div>
 
-            @if($status !== 'closed')
+            @if($status !== 'closed' && ($status === 'upcoming' ? $contest->voting_starts_at : $contest->voting_ends_at))
                 <div class="mt-6" x-cloak x-show="countdown.total > 0">
                     <p class="text-xs font-semibold uppercase tracking-[0.2em] text-white/85">
                         {{ $status === 'upcoming' ? 'Voting opens in' : 'Voting closes in' }}
@@ -55,7 +55,7 @@
 
             <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <a href="#entries" class="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-semibold shadow-lg transition hover:brightness-110" style="background: var(--xmas-gold); color: #fff;">
-                    {{ $status === 'open' ? 'See the houses & vote' : 'See the houses' }}
+                    {{ 'See the '.$contest->wording('nouns').($status === 'open' ? ' & vote' : '') }}
                 </a>
                 @if($mapPins->isNotEmpty())
                     <a href="#lights-tour" class="inline-flex items-center justify-center gap-2 rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/20">
@@ -63,17 +63,19 @@
                         Lights tour map
                     </a>
                 @endif
+                @unless($isPreview)
                 <button type="button" @click="share()" class="inline-flex items-center justify-center gap-2 rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/20">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
                     Share
                 </button>
+                @endunless
             </div>
         </div>
 
         @unless($showResults)
             <ol class="mx-auto mt-14 grid max-w-4xl gap-4 sm:grid-cols-3">
                 @foreach([
-                    ['Browse', 'Look through every entry and drive by to see them lit up.'],
+                    ['Browse', $contest->wording('step_browse')],
                     ['Sign in', 'Use your '.setting('site_name').' account — the same one as the app.'],
                     ['Vote', 'Pick your one favourite. You can change it until voting closes.'],
                 ] as $i => [$stepTitle, $stepText])

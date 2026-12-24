@@ -1,7 +1,8 @@
-{{-- Share sheet, used where the device has no native share (Android app WebView, desktop). --}}
+{{-- Share sheet, used where the device has no native share (Android app WebView, desktop).
+    Expects $shareTitleId, unique on the page. --}}
 <div x-show="shareSheet.open" x-cloak
     class="fixed inset-0 z-[60] flex items-end justify-center sm:items-center"
-    role="dialog" aria-modal="true" aria-labelledby="lights-share-title"
+    role="dialog" aria-modal="true" aria-labelledby="{{ $shareTitleId }}"
     @keydown.escape.window="closeShare()">
     <div x-show="shareSheet.open" x-transition.opacity class="absolute inset-0 bg-black/60 backdrop-blur-sm" @click="closeShare()"></div>
 
@@ -14,7 +15,7 @@
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
             <p class="text-[11px] font-bold uppercase tracking-[0.22em]" style="color: var(--xmas-gold);">Spread the cheer</p>
-            <h2 id="lights-share-title" class="mt-2 text-xl font-bold text-white" x-text="shareSheet.title"></h2>
+            <h2 id="{{ $shareTitleId }}" class="mt-2 text-xl font-bold text-white" x-text="shareSheet.title"></h2>
         </div>
 
         <div class="flex flex-col gap-4 p-6">

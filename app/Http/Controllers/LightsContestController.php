@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\AuthenticateAppUser;
 use App\Http\Requests\VoteLightsContestRequest;
 use App\Models\LightsContest;
 use App\Models\LightsContestEntry;
@@ -12,38 +13,45 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * The public Christmas Lights Contest page (/christmas-lights): the houses,
- * a map to drive by them, and one vote per signed-in user. Vote counts are
- * only shown once voting has closed and an admin has published the results.
+ * The public pages of the Christmas contests: houses with a map on
+ * /christmas-lights and parade floats on /truck-parade-vote, with one vote per
+ * signed-in user. The routes set the contest type. Vote counts are only shown
+ * once voting has closed and an admin has published the results. Unpublished
+ * contests can only be opened by website admins, as a preview.
  */
 class LightsContestController extends Controller
 {
-    public function current(Request $request): View
+    public function current(Request $request, string $type): View
     {
-        $contest = LightsContest::current();
+        $contest = LightsContest::current($type);
+
+        if (! $contest && $this->canPreview($request)) {
+            $contest = LightsContest::query()->where('type', $type)->latest('id')->first();
+        }
+
         abort_unless($contest, 404);
 
-        return $this->showContest($request, $contest, route('christmas-lights'));
+        return $this->showContest($request, $contest, $contest->pageUrl());
     }
 
-    public function show(Request $request, LightsContest $contest): View
+    public function show(Request $request, LightsContest $contest, string $type): View
     {
-        abort_unless($contest->is_published, 404);
+        abort_unless($contest->type === $type, 404);
+        abort_unless($contest->is_published || $this->canPreview($request), 404);
 
-        return $this->showContest($request, $contest, route('christmas-lights.show', $contest));
+        return $this->showContest($request, $contest, $contest->publicUrl());
     }
 
     /**
      * Behind the auth middleware, so a guest is sent to sign in and then back here.
      */
-    public function signIn(): RedirectResponse
+    public function signIn(string $type): RedirectResponse
     {
-        return redirect()->route('christmas-lights');
+        return redirect()->route(config('contests.'.$type.'.route'));
     }
 
     public function vote(VoteLightsContestRequest $request, LightsContest $contest): JsonResponse|RedirectResponse
     {
-        abort_unless($contest->is_published, 404);
 
         $vote = LightsContestVote::updateOrCreate(
             ['lights_contest_id' => $contest->id, 'user_id' => $request->user()->id],
@@ -55,6 +63,15 @@ class LightsContestController extends Controller
         }
 
         return back()->with('success', 'Thanks for voting!');
+    }
+
+    /**
+     * Website admins can look at a contest before it is published. Same rule as
+     * AdminMiddleware: a session started by the app does not count.
+     */
+    private function canPreview(Request $request): bool
+    {
+        return (bool) $request->user()?->isAdmin() && ! AuthenticateAppUser::isAppSession($request);
     }
 
     private function showContest(Request $request, LightsContest $contest, string $shareUrl): View
@@ -76,12 +93,13 @@ class LightsContestController extends Controller
 
         return view('christmas-lights.show', [
             'contest' => $contest,
+            'isPreview' => ! $contest->is_published,
             'shareUrl' => $shareUrl,
             'entries' => $entries,
             'ranked' => $showResults ? $entries->sortByDesc('votes_count')->values() : collect(),
             'showResults' => $showResults,
             'userVoteEntryId' => $userVoteEntryId,
-            'mapPins' => $entries->filter(fn (LightsContestEntry $entry) => $entry->isMappable())
+            'mapPins' => $entries->filter(fn (LightsContestEntry $entry) => $contest->hasAddresses() && $entry->isMappable())
                 ->map(fn (LightsContestEntry $entry) => [
                     'id' => $entry->id,
                     'number' => $entry->entry_number,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\LightsContest;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,7 +20,7 @@ class StoreLightsContestEntryRequest extends FormRequest
      */
     public function rules(): array
     {
-        return self::entryRules($this->route('contest')->id);
+        return self::entryRules($this->route('contest'));
     }
 
     /**
@@ -27,7 +28,7 @@ class StoreLightsContestEntryRequest extends FormRequest
      *
      * @return array<string, array<int, mixed>>
      */
-    public static function entryRules(int $contestId, ?int $ignoreId = null): array
+    public static function entryRules(LightsContest $contest, ?int $ignoreId = null): array
     {
         $tmpPath = ['nullable', 'string', 'max:500', 'starts_with:'.self::TMP_PHOTO_DIR.'/', 'not_regex:/\.\./'];
 
@@ -35,11 +36,11 @@ class StoreLightsContestEntryRequest extends FormRequest
             'entry_number' => [
                 'required', 'integer', 'min:1', 'max:9999',
                 Rule::unique('lights_contest_entries', 'entry_number')
-                    ->where('lights_contest_id', $contestId)
+                    ->where('lights_contest_id', $contest->id)
                     ->ignore($ignoreId),
             ],
             'display_name' => ['nullable', 'string', 'max:120'],
-            'address' => ['required', 'string', 'max:255'],
+            'address' => [$contest->hasAddresses() ? 'required' : 'nullable', 'string', 'max:255'],
             'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
             'show_address' => ['boolean'],
@@ -78,9 +79,12 @@ class StoreLightsContestEntryRequest extends FormRequest
      */
     public function entryAttributes(): array
     {
+        $hasAddresses = $this->route('contest')->hasAddresses();
+
         return [
-            ...$this->safe()->only(['entry_number', 'display_name', 'address', 'latitude', 'longitude', 'description']),
-            'show_address' => $this->boolean('show_address'),
+            ...$this->safe()->only(['entry_number', 'display_name', 'description']),
+            ...$hasAddresses ? $this->safe()->only(['address', 'latitude', 'longitude']) : [],
+            'show_address' => $hasAddresses && $this->boolean('show_address'),
             'is_active' => $this->boolean('is_active'),
         ];
     }

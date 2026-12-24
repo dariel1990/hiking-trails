@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 /**
- * Admin for the houses in a Christmas Lights Contest. Photos upload one at a
+ * Admin for the entries (houses or floats) of a Christmas contest. Photos upload one at a
  * time to a temporary folder and move into the entry's folder on save.
  */
 class AdminLightsContestEntryController extends Controller

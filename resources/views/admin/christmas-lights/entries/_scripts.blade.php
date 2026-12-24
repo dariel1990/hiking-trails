@@ -1,4 +1,3 @@
-<script src="https://api.mapbox.com/mapbox-gl-js/v3.10.0/mapbox-gl.js"></script>
 <script>
 /**
  * Entry photos: each one uploads to a temporary folder as soon as it is
@@ -62,7 +61,11 @@ function lightsPhotos(existing) {
         },
     };
 }
+</script>
 
+@if($contest->hasAddresses())
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.10.0/mapbox-gl.js"></script>
+<script>
 /**
  * House location: "Find on map" looks the address up (OpenStreetMap
  * Nominatim); clicking the map or dragging the pin fine-tunes it.
@@ -141,3 +144,4 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+@endif

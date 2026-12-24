@@ -15,6 +15,14 @@ class VoteLightsContestRequest extends FormRequest
     }
 
     /**
+     * Votes only exist for published contests, posted to their own type's page.
+     */
+    protected function prepareForValidation(): void
+    {
+        abort_unless($this->contest()->is_published && $this->contest()->type === $this->route('type'), 404);
+    }
+
+    /**
      * @return array<string, array<int, mixed>>
      */
     public function rules(): array
@@ -55,10 +63,12 @@ class VoteLightsContestRequest extends FormRequest
      */
     public function messages(): array
     {
+        $noun = $this->contest()->wording('noun');
+
         return [
-            'entry_id.required' => 'Choose a house to vote for.',
-            'entry_id.integer' => 'Choose a house to vote for.',
-            'entry_id.exists' => 'That house is not part of this contest.',
+            'entry_id.required' => "Choose a {$noun} to vote for.",
+            'entry_id.integer' => "Choose a {$noun} to vote for.",
+            'entry_id.exists' => "That {$noun} is not part of this contest.",
         ];
     }
 

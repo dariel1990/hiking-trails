@@ -7,7 +7,7 @@
     <div class="mx-auto max-w-2xl text-center">
         <p class="event-eyebrow text-xs font-bold uppercase tracking-[0.2em]">The results are in</p>
         <h2 class="mt-2 text-4xl text-forest-900 md:text-6xl">And the winners are…</h2>
-        <p class="mt-3 text-gray-600">{{ number_format($ranked->sum('votes_count')) }} votes cast. Thank you to every house that lit up Smithers this year!</p>
+        <p class="mt-3 text-gray-600">{{ number_format($ranked->sum('votes_count')) }} votes cast. {{ $contest->wording('thank_you') }}</p>
     </div>
 
     <div class="mt-10 grid items-end gap-6 md:grid-cols-3">

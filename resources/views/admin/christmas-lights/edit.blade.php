@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Edit '.$contest->title)
-@section('page-title', 'Christmas Lights')
+@section('page-title', 'Christmas Contests')
 
 @section('content')
 <div class="space-y-6">
@@ -17,7 +17,7 @@
             </div>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('christmas-lights.show', $contest) }}" target="_blank"
+            <a href="{{ $contest->publicUrl() }}" target="_blank"
                class="inline-flex h-10 items-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent">View page ↗</a>
             <a href="{{ route('admin.christmas-lights.results', $contest) }}"
                class="inline-flex h-10 items-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent">Live results ({{ number_format($totalVotes) }} votes)</a>
@@ -38,7 +38,7 @@
             </div>
 
             @if($contest->entries->isEmpty())
-                <p class="p-10 text-center text-sm text-muted-foreground">No entries yet. Add each house from the emails you received.</p>
+                <p class="p-10 text-center text-sm text-muted-foreground">No entries yet. Add each {{ $contest->wording('noun') }} with its photos.</p>
             @else
                 <ul class="divide-y" x-ref="list">
                     @foreach($contest->entries as $entry)
@@ -58,7 +58,7 @@
                                 <div class="mt-1 flex flex-wrap gap-1.5 text-[11px]">
                                     <span class="rounded bg-muted px-1.5 py-0.5">{{ $entry->photos_count }} {{ \Illuminate\Support\Str::plural('photo', $entry->photos_count) }}</span>
                                     <span class="rounded bg-muted px-1.5 py-0.5">{{ $entry->votes_count }} {{ \Illuminate\Support\Str::plural('vote', $entry->votes_count) }}</span>
-                                    @unless($entry->isMappable())
+                                    @unless(! $contest->hasAddresses() || $entry->isMappable())
                                         <span class="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">Not on map</span>
                                     @endunless
                                     @unless($entry->is_active)

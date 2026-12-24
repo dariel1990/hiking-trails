@@ -4,7 +4,7 @@
     $isChristmas = true;
     $status = $contest->status();
     $pageDescription = \Illuminate\Support\Str::limit(
-        $contest->description ?: 'See the brightest Christmas lights in Smithers, drive the lights tour, and vote for your favourite house.',
+        $contest->description ?: $contest->wording('meta_description'),
         200
     );
     $coverPhoto = $entries->first()?->photos->first();
@@ -16,7 +16,10 @@
 
 @section('title', $contest->title.' — '.setting('site_name'))
 @section('meta_description', $pageDescription)
-@section('canonical', route('christmas-lights'))
+@section('canonical', $contest->pageUrl())
+@if($isPreview)
+    @section('robots', 'noindex,nofollow')
+@endif
 
 @push('meta')
     @include('partials.seo-meta', [
@@ -38,20 +41,23 @@
         status: @js($status),
         isGuest: @js($user === null),
         isVerified: @js($user?->hasVerifiedEmail() ?? false),
-        voteUrl: @js(route('christmas-lights.vote', $contest)),
-        signInUrl: @js(route('christmas-lights.sign-in')),
+        voteUrl: @js(route($contest->wording('route').'.vote', $contest)),
+        signInUrl: @js(route($contest->wording('route').'.sign-in')),
         verifyUrl: @js(route('verification.notice')),
-        startsAt: @js($contest->voting_starts_at->toIso8601String()),
-        endsAt: @js($contest->voting_ends_at->toIso8601String()),
+        startsAt: @js($contest->voting_starts_at?->toIso8601String()),
+        endsAt: @js($contest->voting_ends_at?->toIso8601String()),
         labels: @js($entryLabels),
         photos: @js($entryPhotos),
         shareUrl: @js($shareUrl),
         contestTitle: @js($contest->title),
+        noun: @js($contest->wording('noun')),
+        isPreview: @js($isPreview),
     })"
     @keydown.escape.window="closeLightbox()"
     @keydown.arrow-right.window="lightbox.open && step(1)"
     @keydown.arrow-left.window="lightbox.open && step(-1)">
 
+    @includeWhen($isPreview, 'christmas-lights._preview-bar')
     @include('christmas-lights._hero')
 
     @if($user && ! $user->hasVerifiedEmail() && $status === 'open')
@@ -70,7 +76,7 @@
             <div class="rounded-3xl border border-[var(--xmas-line)] bg-white/80 px-6 py-8 shadow-sm">
                 <p class="event-eyebrow text-xs font-bold uppercase tracking-[0.2em]">Voting has closed</p>
                 <h2 class="mt-2 text-4xl text-forest-900 md:text-5xl">Winners announced soon</h2>
-                <p class="mt-3 text-gray-600">Thank you to everyone who voted. Check back here for the winning houses.</p>
+                <p class="mt-3 text-gray-600">Thank you to everyone who voted. Check back here for the winning {{ $contest->wording('nouns') }}.</p>
             </div>
         </div>
     @endif
@@ -82,15 +88,15 @@
     {{-- Entries --}}
     <section id="entries" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-14 md:py-20">
         <div class="mx-auto max-w-2xl text-center">
-            <p class="event-eyebrow text-xs font-bold uppercase tracking-[0.2em]">The houses</p>
+            <p class="event-eyebrow text-xs font-bold uppercase tracking-[0.2em]">The {{ $contest->wording('nouns') }}</p>
             <h2 class="mt-2 text-4xl text-forest-900 md:text-5xl">
-                {{ $entries->count() }} {{ \Illuminate\Support\Str::plural('display', $entries->count()) }} in the running
+                {{ $entries->count() }} {{ \Illuminate\Support\Str::plural($contest->wording('running_noun'), $entries->count()) }} in the running
             </h2>
             <p class="mt-3 text-gray-600">
                 @switch($status)
-                    @case('upcoming') Voting opens {{ $contest->localStartsAt()->format('l, F j \a\t g:i A') }}. Take a look around in the meantime! @break
-                    @case('open') Tap a photo to see it full size, then vote for your favourite. You can change your vote until {{ $contest->localEndsAt()->format('F j \a\t g:i A') }}. @break
-                    @default Thanks for taking a look at this year's displays.
+                    @case('upcoming') {{ $contest->localStartsAt() ? 'Voting opens '.$contest->localStartsAt()->format('l, F j \a\t g:i A').'.' : 'Voting opens soon.' }} Take a look around in the meantime! @break
+                    @case('open') Tap a photo to see it full size, then vote for your favourite. You can change your vote until {{ $contest->localEndsAt()?->format('F j \a\t g:i A') ?? 'voting closes' }}. @break
+                    @default {{ $contest->wording('closed_browse') }}
                 @endswitch
             </p>
         </div>
@@ -103,6 +109,10 @@
                     @include('christmas-lights._entry-card', ['entry' => $entry])
                 @endforeach
             </div>
+        @endif
+
+        @if($contest->photo_credit)
+            <p class="mt-10 text-center text-sm text-gray-500">Photos: {{ $contest->photo_credit }}</p>
         @endif
     </section>
 
@@ -118,7 +128,7 @@
                 <span class="block text-[11px] font-semibold uppercase tracking-wider" style="color: var(--xmas-gold);">Your vote</span>
                 <span class="block truncate font-semibold text-white" x-text="labels[votedEntryId]"></span>
             </span>
-            <span class="shrink-0 text-xs text-white/70">Change anytime<br>before {{ $contest->localEndsAt()->format('M j') }}</span>
+            <span class="shrink-0 text-xs text-white/70">Change anytime<br>before {{ $contest->localEndsAt()?->format('M j') ?? 'voting closes' }}</span>
         </button>
     </div>
 
@@ -132,7 +142,7 @@
     </div>
 
     @include('christmas-lights._lightbox')
-    @include('christmas-lights._share')
+    @include('christmas-lights._share', ['shareTitleId' => $contest->wording('dom_id').'-share-title'])
 </div>
 @endsection
 

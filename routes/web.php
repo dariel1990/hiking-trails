@@ -45,6 +45,7 @@ use App\Http\Controllers\TownLandingController;
 use App\Http\Controllers\TrailController;
 use App\Http\Controllers\TrailNetworkController;
 use App\Models\LegalDocumentVersion;
+use App\Models\LightsContest;
 use App\Support\TownLandingPath;
 use Illuminate\Support\Facades\Route;
 
@@ -165,15 +166,27 @@ Route::get('/embed/local-events/{event:slug}', [LocalEventController::class, 'em
 Route::get('/christmas-parade', [LocalEventController::class, 'christmasParade'])->name('christmas-parade');
 Route::get('/embed/christmas-parade', [LocalEventController::class, 'christmasParadeEmbed'])->name('christmas-parade.embed');
 
-// Christmas Lights Contest: browse the houses and vote (one vote per signed-in user).
-Route::get('/christmas-lights', [LightsContestController::class, 'current'])->name('christmas-lights');
-Route::get('/christmas-lights/sign-in', [LightsContestController::class, 'signIn'])
-    ->middleware('auth')
-    ->name('christmas-lights.sign-in');
-Route::post('/christmas-lights/{contest}/vote', [LightsContestController::class, 'vote'])
-    ->middleware(['auth', 'verified', 'throttle:20,1'])
-    ->name('christmas-lights.vote');
-Route::get('/christmas-lights/{contest:slug}', [LightsContestController::class, 'show'])->name('christmas-lights.show');
+// Christmas contests: browse the entries and vote (one vote per signed-in user).
+// Houses on /christmas-lights, truck parade floats on /truck-parade-vote.
+foreach ([
+    'christmas-lights' => LightsContest::TYPE_CHRISTMAS_LIGHTS,
+    'truck-parade-vote' => LightsContest::TYPE_TRUCK_PARADE,
+] as $contestPath => $contestType) {
+    Route::get('/'.$contestPath, [LightsContestController::class, 'current'])
+        ->defaults('type', $contestType)
+        ->name($contestPath);
+    Route::get('/'.$contestPath.'/sign-in', [LightsContestController::class, 'signIn'])
+        ->defaults('type', $contestType)
+        ->middleware('auth')
+        ->name($contestPath.'.sign-in');
+    Route::post('/'.$contestPath.'/{contest}/vote', [LightsContestController::class, 'vote'])
+        ->defaults('type', $contestType)
+        ->middleware(['auth', 'verified', 'throttle:20,1'])
+        ->name($contestPath.'.vote');
+    Route::get('/'.$contestPath.'/{contest:slug}', [LightsContestController::class, 'show'])
+        ->defaults('type', $contestType)
+        ->name($contestPath.'.show');
+}
 
 // Public Trail Networks Routes
 Route::get('/trail-networks', [TrailNetworkController::class, 'index'])
@@ -384,7 +397,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 'destroy' => 'local-events.destroy',
             ]);
 
-        // Christmas Lights Contest (public page: /christmas-lights)
+        // Christmas contests (public pages: /christmas-lights and /truck-parade-vote)
         Route::post('/christmas-lights/photos', [AdminLightsContestEntryController::class, 'uploadPhoto'])
             ->name('christmas-lights.photos.upload');
         Route::delete('/christmas-lights/photos', [AdminLightsContestEntryController::class, 'deleteUploadedPhoto'])
