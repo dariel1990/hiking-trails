@@ -149,4 +149,22 @@ class HikingTrailSeasonFilterTest extends TestCase
             ->assertSee('No trails are listed for winter hiking yet.')
             ->assertSee('See summer trails');
     }
+
+    public function test_headings_name_the_activity_picked_in_the_filters(): void
+    {
+        $this->makeTrails();
+
+        $this->get(route('trails.index', ['activity' => 'snowshoeing', 'season' => 'winter']))
+            ->assertOk()
+            ->assertSee('Discover Snowshoeing Trails')
+            ->assertSee('Ethical Snowshoeing Trails')
+            ->assertDontSee('Ethical Hiking Trails');
+
+        foreach ([[], ['activity' => 'unknown']] as $query) {
+            $this->get(route('trails.index', $query))
+                ->assertOk()
+                ->assertSee('Discover Hiking Trails')
+                ->assertSee('Ethical Hiking Trails');
+        }
+    }
 }

@@ -38,33 +38,26 @@
 
         @include('partials.app-promo-banner')
 
-        <!-- CTA Buttons -->
-        <div class="scale-in mb-10 px-4" style="animation-delay: 0.6s; width: 100vw; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);">
-            <div class="max-w-sm sm:max-w-none mx-auto flex justify-center mb-5">
-                <a href="#trails" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-accent-500 hover:bg-accent-600 text-white font-semibold text-lg px-10 py-4 rounded-full shadow-xl shadow-accent-900/30 transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-forest-900">
-                    🗺️ Explore Trails
+        <!-- Activities, map and secondary links -->
+        <div class="scale-in mb-10" style="animation-delay: 0.6s;">
+            @include('partials.home-activity-tiles')
+
+            {{-- Map button hidden for now; remove this comment to bring it back.
+            <div class="max-w-md sm:max-w-none mx-auto flex justify-center mt-5 mb-3">
+                <a href="{{ route('map') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-accent-500 hover:bg-accent-600 text-white font-semibold text-lg px-10 py-3.5 rounded-full shadow-xl shadow-accent-900/30 transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-forest-900">
+                    🗺️ Explore the Map
                 </a>
             </div>
-            <div class="max-w-sm sm:max-w-6xl mx-auto flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
-                <a href="{{ route('map') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-forest-900 border border-white/40 text-white font-medium py-2.5 px-5 rounded-full transition-colors duration-200 text-base backdrop-blur-sm">
-                    📍 Interactive Map
-                </a>
-                <a href="{{ route('trail-networks.index', ['type' => 'ski']) }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-forest-900 border border-white/40 text-white font-medium py-2.5 px-5 rounded-full transition-colors duration-200 text-base backdrop-blur-sm">
-                    ⛷️ Ski Trails
-                </a>
-                <a href="{{ route('trail-networks.index', ['type' => 'mountain_biking']) }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-forest-900 border border-white/40 text-white font-medium py-2.5 px-5 rounded-full transition-colors duration-200 text-base backdrop-blur-sm">
-                    🚵 Mountain Bike Trails
-                </a>
-                <a href="{{ route('tours.index') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-forest-900 border border-white/40 text-white font-medium py-2.5 px-5 rounded-full transition-colors duration-200 text-base backdrop-blur-sm">
-                    🧭 Tours
-                </a>
-                <a href="{{ route('local-events.index') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-forest-900 border border-white/40 text-white font-medium py-2.5 px-5 rounded-full transition-colors duration-200 text-base backdrop-blur-sm">
-                    🎉 Events
-                </a>
+            --}}
+
+            @php
+                $secondaryLinkClass = 'flex-1 sm:flex-none inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap bg-white/10 hover:bg-white hover:text-forest-900 border border-white/40 text-white font-medium px-2 sm:px-5 rounded-full transition-colors duration-200 text-sm sm:text-base backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
+            @endphp
+            <div class="max-w-md sm:max-w-none mx-auto flex justify-center mt-4 gap-2 sm:gap-3">
+                <a href="{{ route('tours.index') }}" class="{{ $secondaryLinkClass }}">🧭 Tours</a>
+                <a href="{{ route('local-events.index') }}" class="{{ $secondaryLinkClass }}">🎉 Events</a>
                 @if($shopUrl = setting('shop_url'))
-                    <a href="{{ $shopUrl }}" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white hover:text-forest-900 border border-white/40 text-white font-medium py-2.5 px-5 rounded-full transition-colors duration-200 text-base backdrop-blur-sm">
-                        🛍️ Shop
-                    </a>
+                    <a href="{{ $shopUrl }}" target="_blank" rel="noopener noreferrer" class="{{ $secondaryLinkClass }}">🛍️ Shop</a>
                 @endif
             </div>
         </div>

@@ -5,6 +5,11 @@
     $hasOtherFilters = request()->hasAny(['town', 'search', 'difficulty', 'distance', 'activity']);
     $total = $hikingTrails->total();
 
+    /** Headings name the activity picked in the filters; the page is about hiking otherwise. */
+    $trailsHeading = ($selectedActivity?->name ?? 'Hiking').' Trails';
+    $headingIcon = $selectedActivity?->icon_image ? '🥾' : ($selectedActivity?->icon ?? '🥾');
+    $adventureLabel = $selectedActivity ? '' : ' hiking';
+
     /** Link for the season tabs without JavaScript: the current filters with only the season changed, back on page one. */
     $seasonUrl = fn (?string $value) => route('trails.index').(($query = http_build_query(
         collect(request()->query())->except(['season', 'hiking_page', 'ajax_type'])->when($value, fn ($c) => $c->put('season', $value))->all()
@@ -17,11 +22,12 @@
         'nextPage' => $hikingTrails->hasMorePages() ? $hikingTrails->currentPage() + 1 : null,
         'remaining' => max(0, $total - $hikingTrails->count()),
         'hasOtherFilters' => $hasOtherFilters,
+        'adventureLabel' => $adventureLabel,
     ];
 @endphp
 
 
-@section('title', 'Discover Hiking Trails')
+@section('title', 'Discover '.$trailsHeading)
 
 @section('content')
 {{-- One component for the season tabs and the trail list, so switching season swaps the list without reloading the page. --}}
@@ -36,7 +42,7 @@
         <!-- Badge -->
         <div class="mb-8 fade-in">
             <span class="inline-flex items-center px-6 py-3 bg-white/25 backdrop-blur-sm rounded-full text-white text-sm font-semibold border border-white/30 shadow-lg">
-                🥾&nbsp;<span x-text="total">{{ $total }}</span>&nbsp;Hiking Trails Await
+                {{ $headingIcon }}&nbsp;<span x-text="total">{{ $total }}</span>&nbsp;{{ $trailsHeading }} Await
             </span>
         </div>
 
@@ -45,7 +51,7 @@
             <h1 class="text-5xl md:text-7xl font-bold leading-tight">
                 <span class="text-white text-shadow-lg">Discover Amazing</span><br>
                 <span class="text-accent-500 text-shadow-lg">
-                    Hiking Trails
+                    {{ $trailsHeading }}
                 </span>
             </h1>
         </div>
@@ -56,7 +62,7 @@
             <p class="text-lg md:text-2xl text-white leading-relaxed max-w-4xl mx-auto text-shadow-md text-pretty">
                 <span class="sm:hidden"><span x-text="total">{{ $total }}</span> mapped trails with photos, distance and elevation.</span>
                 <span class="hidden sm:inline">
-                    Explore <span x-text="total">{{ $total }}</span> carefully curated hiking adventures with detailed information, photos, and maps.
+                    Explore <span x-text="total">{{ $total }}</span> carefully curated{{ $adventureLabel }} adventures with detailed information, photos, and maps.
                     Every trail supports sustainable tourism and local communities.
                 </span>
             </p>
@@ -89,7 +95,7 @@
     <div class="max-w-7xl mx-auto px-4">
 
         <div x-show="total > 0" @if($total === 0) style="display: none" @endif class="text-center mb-12">
-            <h2 class="section-title text-forest-600">Ethical Hiking Trails</h2>
+            <h2 class="section-title text-forest-600">Ethical {{ $trailsHeading }}</h2>
             <p class="section-subtitle">
                 Every trail supports sustainable tourism and local communities. Choose your next responsible adventure.
             </p>
@@ -97,8 +103,8 @@
 
         {{-- Stays visible with no results so the other season is always one tap away. --}}
         <div class="flex flex-wrap items-center gap-3 mb-6">
-            <span class="text-2xl">🥾</span>
-            <h3 class="text-2xl font-bold text-gray-800">Hiking Trails</h3>
+            <span class="text-2xl">{{ $headingIcon }}</span>
+            <h3 class="text-2xl font-bold text-gray-800">{{ $trailsHeading }}</h3>
             <span class="text-sm text-gray-500 font-medium">(<span x-text="total">{{ $total }}</span>)</span>
             <div class="flex-1 h-px bg-gray-200"></div>
 
@@ -156,9 +162,9 @@
                 <h3 class="text-2xl font-bold text-gray-900 mb-4">No Trails Found</h3>
                 <p class="text-gray-600 mb-8" x-text="emptyMessage">
                     @if($hasOtherFilters)
-                        No trails match your filters for {{ $season }} hiking. Try another season or fewer filters.
+                        No trails match your filters for {{ $season }}{{ $adventureLabel }}. Try another season or fewer filters.
                     @else
-                        No trails are listed for {{ $season }} hiking yet.
+                        No trails are listed for {{ $season }}{{ $adventureLabel }} yet.
                     @endif
                 </p>
                 @php $otherSeason = $season === 'winter' ? 'summer' : 'winter'; @endphp
@@ -209,8 +215,8 @@
 
             get emptyMessage() {
                 return this.hasOtherFilters
-                    ? `No trails match your filters for ${this.season} hiking. Try another season or fewer filters.`
-                    : `No trails are listed for ${this.season} hiking yet.`;
+                    ? `No trails match your filters for ${this.season}${this.adventureLabel}. Try another season or fewer filters.`
+                    : `No trails are listed for ${this.season}${this.adventureLabel} yet.`;
             },
 
             get otherSeason() {

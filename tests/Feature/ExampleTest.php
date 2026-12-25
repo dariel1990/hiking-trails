@@ -34,7 +34,8 @@ class ExampleTest extends TestCase
             ->assertSee('min-h-[calc(100vh-5rem)]', false)
             ->assertSee('<div id="hero-map" class="w-full h-full"></div>', false)
             ->assertDontSee('bg-black bg-opacity-50 z-20', false)
-            ->assertSee('Explore Trails')
+            ->assertSee('What do you want to do?')
+            ->assertDontSee('Explore the Map')
             ->assertSee('bg-accent-500', false);
     }
 

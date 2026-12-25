@@ -93,7 +93,56 @@ class TrailController extends Controller
 
         $contests = $this->homeContests();
 
-        return view('home', compact('featuredTrails', 'recentTrails', 'stats', 'activities', 'mapboxToken', 'towns', 'xploreTowns', 'contests'));
+        $activityTiles = $this->homeActivityTiles();
+
+        return view('home', compact('featuredTrails', 'recentTrails', 'stats', 'activities', 'mapboxToken', 'towns', 'xploreTowns', 'contests', 'activityTiles'));
+    }
+
+    /**
+     * The activity tiles in the home page hero. Similar activities share one main
+     * tile, followed by every other activity with open trails. Activities with
+     * nothing to show are left out, so no tile opens an empty page.
+     *
+     * @return list<array{label: string, icon: string, image: ?string, url: string}>
+     */
+    private function homeActivityTiles(): array
+    {
+        $available = ActivityType::where('is_active', true)
+            ->whereHas('trails', fn (Builder $query) => $query
+                ->where('location_type', 'trail')
+                ->where('status', 'active')
+                ->whereDoesntHave('trailNetwork', fn (Builder $network) => $network->where('is_active', false)))
+            ->orderBy('name')
+            ->get();
+
+        $hasSkiNetworks = TrailNetwork::active()->whereIn('type', ['nordic_skiing', 'downhill_skiing'])->exists();
+        $hasLakes = Trail::where('location_type', 'fishing_lake')->where('status', 'active')->exists();
+
+        $tile = fn (string $label, string $icon, string $url, ?string $image = null): array => compact('label', 'icon', 'image', 'url');
+
+        $mainTiles = array_filter([
+            $tile('Hiking', '🥾', route('trails.index')),
+            $available->contains('slug', 'mountain-biking') ? $tile('Biking', '🚵', route('trails.index', ['activity' => 'mountain-biking'])) : null,
+            $hasSkiNetworks ? $tile('Skiing', '⛷️', route('trail-networks.index', ['type' => 'ski'])) : null,
+            $hasLakes ? $tile('Fishing', '🎣', route('fishing-lakes.index')) : null,
+        ]);
+
+        $coveredByMainTiles = ['hiking', 'mountain-biking', 'cross-country-skiing', 'downhill-skiing', 'back-country-skiing', 'fishing', 'ice-fishing'];
+
+        // /trails opens on Summer, so winter activities have to ask for their season.
+        $otherTiles = $available->whereNotIn('slug', $coveredByMainTiles)
+            ->map(fn (ActivityType $activity) => $tile(
+                $activity->name,
+                $activity->icon,
+                route('trails.index', array_filter([
+                    'activity' => $activity->slug,
+                    'season' => $activity->season_applicable === 'winter' ? 'winter' : null,
+                ])),
+                $activity->icon_image ? Storage::url($activity->icon_image) : null,
+            ))
+            ->all();
+
+        return [...array_values($mainTiles), ...array_values($otherTiles)];
     }
 
     /**
@@ -145,7 +194,9 @@ class TrailController extends Controller
             ]);
         }
 
-        return view('trails.index', compact('hikingTrails', 'activities', 'towns', 'season'));
+        $selectedActivity = $activities->firstWhere('slug', $request->activity);
+
+        return view('trails.index', compact('hikingTrails', 'activities', 'towns', 'season', 'selectedActivity'));
     }
 
     /**
