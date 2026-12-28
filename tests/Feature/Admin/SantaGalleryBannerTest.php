@@ -265,7 +265,11 @@ class SantaGalleryBannerTest extends TestCase
             ->assertSee('name="santa_gallery_label"', false)
             ->assertSee('name="santa_gallery_pending_message"', false)
             ->assertSee('name="santa_gallery_app_only"', false)
-            ->assertSee('name="santa_gallery_app_message"', false);
+            ->assertSee('name="santa_gallery_app_message"', false)
+            ->assertSee('name="santa_button_icon"', false)
+            ->assertSee('Photo gallery link')
+            ->assertSee('Photo gallery button text')
+            ->assertDontSee('Santa photos');
     }
 
     public function test_admin_can_save_the_santa_settings(): void
@@ -330,5 +334,35 @@ class SantaGalleryBannerTest extends TestCase
                 'santa_gallery_app_message' => '',
             ]))
             ->assertSessionHasErrors(['santa_gallery_label', 'santa_gallery_pending_message', 'santa_gallery_app_message']);
+    }
+
+    public function test_the_button_can_be_reused_for_another_gallery_with_its_own_icon(): void
+    {
+        $galleryUrl = 'https://www.camusphotography.ca/Event-folder/Truck-Parade-2026';
+
+        $this->actingAs($this->admin())
+            ->put(route('admin.settings.update'), $this->eventsPayload([
+                'santa_gallery_url' => $galleryUrl,
+                'santa_gallery_label' => 'Truck Parade 2026',
+                'santa_button_icon' => '🚚',
+                'santa_gallery_app_only' => '0',
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->post(route('logout'));
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('href="'.$galleryUrl.'" target="_blank"', false)
+            ->assertSeeInOrder(['🚚', 'Truck Parade 2026'])
+            ->assertDontSee('🎅')
+            ->assertDontSee('Get the app to see them!');
+    }
+
+    public function test_a_blank_icon_falls_back_to_santa(): void
+    {
+        Setting::set('santa_button_icon', '');
+
+        $this->get(route('home'))->assertOk()->assertSeeInOrder(['🎅', 'Photos with Santa']);
     }
 }

@@ -11,6 +11,7 @@
         $showPlayStore = $playStoreUrl && $platform !== 'ios';
         $santaNeedsApp = setting('santa_gallery_app_only') && ! visitor_in_native_app() && ($showAppStore || $showPlayStore);
         $santaGalleryUrl = $santaNeedsApp ? null : setting('santa_gallery_url');
+        $santaButtonIcon = trim((string) setting('santa_button_icon')) ?: '🎅';
         $santaButtonClass = 'group relative inline-flex w-full max-w-sm flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-dashed border-accent-500 bg-sand-100 px-8 py-4 text-lg font-bold text-forest-900 shadow-2xl shadow-black/30 ring-4 ring-sand-100/30 transition-all duration-300 hover:scale-105 hover:bg-white hover:ring-sand-100/50 focus:outline-none focus:ring-white sm:w-auto';
     @endphp
     <div class="mt-8 flex justify-center px-4" x-data="{ popup: false }" @keydown.escape.window="popup = false">
@@ -46,7 +47,7 @@
                             aria-label="Close">
                         <i class="fas fa-times" aria-hidden="true"></i>
                     </button>
-                    <span class="santa-wiggle mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white text-5xl leading-none shadow-md ring-2 ring-accent-500/40" aria-hidden="true">🎅</span>
+                    <span class="santa-wiggle mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white text-5xl leading-none shadow-md ring-2 ring-accent-500/40" aria-hidden="true">{{ $santaButtonIcon }}</span>
 
                     @if($santaNeedsApp)
                         <p id="santa-popup-title" class="mt-4 text-xl font-bold text-forest-900">📱 Get the app to see them!</p>
