@@ -6,6 +6,7 @@ use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyEmailNotification;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -87,6 +88,16 @@ class User extends Authenticatable implements MustVerifyEmail
     public function legalAcceptances(): HasMany
     {
         return $this->hasMany(LegalAcceptance::class);
+    }
+
+    /**
+     * Trails saved in the apps. Newest is the highest pivot id.
+     */
+    public function favoriteTrails(): BelongsToMany
+    {
+        return $this->belongsToMany(Trail::class, 'favorite_trails')
+            ->withPivot('id')
+            ->withTimestamps();
     }
 
     public function subscriptions(): HasMany
