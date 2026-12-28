@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Events Calendar - Smithers Events</title>
+    @include('events._seo-head')
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -375,31 +375,20 @@
 <body class="bg-gray-50">
 
     <!-- View Toggle & Filters -->
-    <div class="bg-white shadow-sm sticky top-0 z-40 border-b border-gray-200">
+    <div id="eventsHeader" class="bg-white shadow-sm sticky top-0 z-40 border-b border-gray-200">
         <div class="container mx-auto px-4 py-3">
 
-            <!-- Row 1: Title + View Toggle (toggle hidden on mobile) -->
+            <!-- Row 1: Title -->
             <div class="flex items-center justify-between gap-3 mb-2">
                 <div>
-                    <h1 class="text-xl sm:text-3xl font-bold leading-tight" style="color: var(--color-primary);">Events Calendar</h1>
-                    <p class="text-gray-500 text-xs sm:text-sm hidden sm:block">Discover events in Smithers, Telkwa & Bulkley Valley</p>
-                </div>
-
-                <!-- View Toggle — hidden on mobile -->
-                <div class="view-toggle hidden sm:flex bg-gray-100 rounded-lg p-1 shrink-0">
-                    <a href="{{ route('events.index', array_merge(request()->except('view'), ['view' => 'list'])) }}"
-                       class="flex items-center gap-1.5 px-3 sm:px-5 py-2 sm:py-2.5 rounded-md transition font-medium text-sm {{ $view === 'list' ? 'active' : 'text-gray-600 hover:text-gray-900' }}">
-                        <i class="fas fa-th-large"></i><span>List View</span>
-                    </a>
-                    <a href="{{ route('events.index', array_merge(request()->except('view'), ['view' => 'calendar'])) }}"
-                       class="flex items-center gap-1.5 px-3 sm:px-5 py-2 sm:py-2.5 rounded-md transition font-medium text-sm {{ $view === 'calendar' ? 'active' : 'text-gray-600 hover:text-gray-900' }}">
-                        <i class="fas fa-calendar-alt"></i><span>Calendar</span>
-                    </a>
+                    <h1 class="text-xl sm:text-3xl font-bold leading-tight" style="color: var(--color-primary);">Events Calendar: Smithers &amp; Bulkley Valley, BC</h1>
                 </div>
             </div>
 
-            <!-- Row 2: Category Filter -->
-            <div class="flex items-center gap-2">
+            @include('events._about')
+
+            <!-- Row 2: Category Filter + View Toggle (toggle hidden on mobile) -->
+            <div id="eventsFilterRow" class="flex items-center gap-2">
                 <label class="text-gray-600 font-medium text-sm shrink-0 hidden sm:inline">Category:</label>
                 <select onchange="window.location.href=this.value" class="min-w-0 flex-1 sm:flex-none px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-opacity-50 focus:border-transparent">
                     <option value="{{ route('events.index', request()->except('category')) }}">All Categories</option>
@@ -410,6 +399,8 @@
                         </option>
                     @endforeach
                 </select>
+
+                @include('events._view-toggle', ['class' => 'ml-auto'])
             </div>
 
         </div>
@@ -509,6 +500,10 @@
                                         @endif
                                     </div>
 
+                                    @if($slide->calendar_description)
+                                        <p class="text-gray-600 text-sm mb-4 line-clamp-4">{{ Str::limit(Str::squish(strip_tags($slide->calendar_description)), 300) }}</p>
+                                    @endif
+
                                     <div class="mt-auto">
                                         <button type="button" onclick="openSlideModal({{ $slide->id }})"
                                                 class="w-full btn-primary text-center py-2.5 px-4 rounded-lg transition font-medium text-sm">
@@ -531,7 +526,7 @@
                                     
                                     <!-- Event Title -->
                                     <h3 class="text-sm sm:text-base font-bold mb-3 leading-snug line-clamp-3 flex-shrink-0" style="color: var(--color-accent);">
-                                        <a href="#" onclick="openEventModal({{ $event->id }})" class="hover:opacity-80 transition">
+                                        <a href="{{ route('local-events.show', $event->slug) }}" onclick="event.preventDefault(); openEventModal({{ $event->id }})" class="hover:opacity-80 transition">
                                             {{ $event->title }}
                                         </a>
                                     </h3>
@@ -572,11 +567,10 @@
                                         @endif
                                     </div>
                                     
-                                    {{-- <!-- Description -->
                                     @if($event->description)
-                                        <p class="text-gray-600 text-sm mb-4 line-clamp-3">{{ $event->description }}</p>
+                                        <p class="text-gray-600 text-sm mb-4 line-clamp-4">{{ Str::limit(Str::squish(strip_tags($event->description)), 300) }}</p>
                                     @endif
-                                     --}}
+
                                     <!-- Actions -->
                                     <div class="flex gap-2 mt-auto">
                                         <button onclick="openEventModal({{ $event->id }})" 
