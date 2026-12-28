@@ -1,16 +1,16 @@
 @php
-    $media = $item['media'];
-    $isVideo = $media->media_type !== 'photo';
-    $thumb = $overviewThumb($media);
+    $isVideo = $item['is_video'];
+    $thumb = $large ? $item['thumb_large'] : $item['thumb'];
+    $label = $item['caption'] ?? $name;
 @endphp
 
 <button type="button"
-        onclick="openMediaCarousel('trail-general', {{ $item['index'] }})"
-        aria-label="{{ $isVideo ? 'Play video' : 'View photo' }}: {{ $media->caption ?? $trail->name }}"
+        onclick="{{ $openFunction.$item['index'] }})"
+        aria-label="{{ $isVideo ? 'Play video' : 'View photo' }}: {{ $label }}"
         class="relative group overflow-hidden bg-gray-900 {{ $large ? 'w-full aspect-video rounded-xl shadow-md' : 'aspect-square rounded-lg' }}">
     @if($thumb)
         <img src="{{ $thumb }}"
-             alt="{{ $media->caption ?? $trail->name }}"
+             alt="{{ $label }}"
              loading="{{ $large ? 'eager' : 'lazy' }}"
              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
     @else
@@ -30,13 +30,13 @@
             </div>
         </div>
         <span class="absolute top-2 left-2 bg-red-600 text-white px-2 py-0.5 rounded text-xs font-medium">Video</span>
-    @elseif($large && $media->is_featured)
+    @elseif($large && $item['is_featured'])
         <span class="absolute top-2 left-2 bg-yellow-400 text-yellow-900 px-2 py-1 rounded text-xs font-medium">⭐ Featured</span>
     @endif
 
-    @if($large && $media->caption)
+    @if($large && $item['caption'])
         <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/70 to-transparent text-white text-left px-4 py-3">
-            <p class="text-sm">{{ $media->caption }}</p>
+            <p class="text-sm">{{ $item['caption'] }}</p>
         </div>
     @endif
 

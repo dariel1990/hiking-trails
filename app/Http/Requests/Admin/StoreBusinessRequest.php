@@ -39,6 +39,8 @@ class StoreBusinessRequest extends FormRequest
             'icon_image' => ['nullable', 'string', 'max:255'],
             'is_featured' => ['boolean'],
             'is_active' => ['boolean'],
+            'overview_media_position' => ['sometimes', 'required', 'in:top,below_description,hidden'],
+            'overview_media_layout' => ['sometimes', 'required', 'in:gallery,featured_video,featured_only'],
             'photos' => ['nullable', 'array'],
             'photos.*' => ['image', 'max:51200'],
             'photo_captions' => ['nullable', 'array'],

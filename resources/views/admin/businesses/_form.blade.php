@@ -376,6 +376,31 @@
                     </div>
                 </div>
 
+                <div class="pt-2 border-t space-y-4">
+                    <div class="space-y-2">
+                        <label for="overview_media_position" class="text-sm font-medium leading-none">Photos &amp; Videos on Overview</label>
+                        @php $overviewMediaPosition = old('overview_media_position', $isEdit ? $business->overview_media_position : 'top'); @endphp
+                        <select id="overview_media_position" name="overview_media_position" class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                            <option value="top" @selected($overviewMediaPosition === 'top')>Top of Overview (above description)</option>
+                            <option value="below_description" @selected($overviewMediaPosition === 'below_description')>Below the description</option>
+                            <option value="hidden" @selected($overviewMediaPosition === 'hidden')>Don't show on Overview (Photos and Videos tabs only)</option>
+                        </select>
+                        @error('overview_media_position') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="overview_media_layout" class="text-sm font-medium leading-none">Overview Media Layout</label>
+                        @php $overviewMediaLayout = old('overview_media_layout', $isEdit ? $business->overview_media_layout : 'gallery'); @endphp
+                        <select id="overview_media_layout" name="overview_media_layout" class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                            <option value="gallery" @selected($overviewMediaLayout === 'gallery')>Featured image + video beside it + thumbnails</option>
+                            <option value="featured_video" @selected($overviewMediaLayout === 'featured_video')>Featured image + video beside it</option>
+                            <option value="featured_only" @selected($overviewMediaLayout === 'featured_only')>Featured image only</option>
+                        </select>
+                        @error('overview_media_layout') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+                        <p class="text-xs text-muted-foreground">The featured image is the business's primary photo.</p>
+                    </div>
+                </div>
+
                 <div id="season_open_wrap" class="{{ old('is_seasonal', $isEdit ? $business->is_seasonal : false) ? '' : 'hidden' }} space-y-2">
                     <label for="season_open" class="text-sm font-medium leading-none">Open Season</label>
                     <input type="text" name="season_open" id="season_open"

@@ -74,6 +74,19 @@
         border-radius: 0.5rem;
     }
 
+    .lightbox-video {
+        display: none;
+        width: min(90vw, 1024px, calc(78vh * 16 / 9));
+        aspect-ratio: 16 / 9;
+    }
+
+    .lightbox-video iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        border-radius: 0.5rem;
+    }
+
     .lightbox-close {
         position: fixed;
         top: 20px;
@@ -215,6 +228,12 @@
     $heroUrl = $heroMedia?->url;
     $photos = $business->media->where('media_type', 'photo');
     $videos = $business->media->where('media_type', 'video_url');
+    $lightboxItem = fn ($media): array => [
+        'type' => $media->media_type === 'photo' ? 'photo' : 'video',
+        'url' => $media->url,
+        'embed_url' => $media->embed_url,
+        'caption' => $media->caption ?? $business->name,
+    ];
 @endphp
 
 <div class="relative h-[55vh] bg-gray-900 overflow-hidden">
@@ -325,10 +344,18 @@
 
                 {{-- Overview Tab --}}
                 <div id="tab-overview" class="tab-content active">
+                    @if(($business->overview_media_position ?? 'top') === 'top')
+                        @include('businesses.partials.overview-media')
+                    @endif
+
                     @if($business->description)
                         <div class="rich-content text-gray-700 text-lg leading-relaxed mb-8">
                             {!! $business->description !!}
                         </div>
+                    @endif
+
+                    @if($business->overview_media_position === 'below_description')
+                        @include('businesses.partials.overview-media')
                     @endif
 
                     @if($hasHours)
@@ -377,7 +404,7 @@
                     <div id="tab-photos" class="tab-content">
                         <div class="photo-grid">
                             @foreach($photos as $photo)
-                                <div class="photo-grid-item" onclick="openLightbox({{ $loop->index }})">
+                                <div class="photo-grid-item" onclick="openLightbox('photos', {{ $loop->index }})">
                                     <img src="{{ $photo->url }}" alt="{{ $photo->caption ?? $business->name }}" loading="lazy">
                                     @if($photo->caption)
                                         <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3 opacity-0 hover:opacity-100 transition-opacity">
@@ -583,6 +610,7 @@
 
     <div class="lightbox-content" onclick="event.stopPropagation()">
         <img id="lightbox-img" src="" alt="">
+        <div id="lightbox-video" class="lightbox-video"></div>
     </div>
 
     <div id="lightbox-caption" class="lightbox-caption"></div>
@@ -649,29 +677,61 @@
         btn.classList.add('active');
     }
 
-    // Photo carousel — full list cached on page load
-    window._businessPhotos = [
-@foreach($photos as $photo)
-        { url: @json($photo->url), caption: @json($photo->caption ?? $business->name) },
-@endforeach
-    ];
+    // 'photos' backs the Photos tab, 'all' (photos and videos) backs the Overview section.
+    window._businessMediaLists = {
+        photos: @json($photos->map($lightboxItem)->values()),
+        all: @json($business->media->map($lightboxItem)->values()),
+    };
 
+    let _lbList = 'photos';
     let _lbIndex = 0;
 
-    function openLightbox(index) {
-        if (!window._businessPhotos.length) { return; }
-        _lbIndex = Math.max(0, Math.min(index || 0, window._businessPhotos.length - 1));
+    // YouTube refuses to embed inside the apps' WebView, so the native player takes videos there.
+    function playInNativeApp(item) {
+        if (item.type !== 'video' || !window.Offline || typeof window.Offline.playVideo !== 'function') { return false; }
+        window.Offline.playVideo(item.url);
+        return true;
+    }
+
+    function openLightbox(listName, index) {
+        const list = window._businessMediaLists[listName] || [];
+        if (!list.length) { return; }
+        const target = Math.max(0, Math.min(index || 0, list.length - 1));
+        if (playInNativeApp(list[target])) { return; }
+        _lbList = listName;
+        _lbIndex = target;
         document.getElementById('lightbox').classList.add('active');
         document.body.style.overflow = 'hidden';
         renderLightboxItem();
     }
 
     function renderLightboxItem() {
-        const item = window._businessPhotos[_lbIndex];
-        const total = window._businessPhotos.length;
+        const list = window._businessMediaLists[_lbList];
+        const item = list[_lbIndex];
+        const total = list.length;
+        const isVideo = item.type === 'video';
         const img = document.getElementById('lightbox-img');
-        img.src = item.url;
-        img.alt = item.caption || '';
+        const video = document.getElementById('lightbox-video');
+
+        img.style.display = isVideo ? 'none' : '';
+        video.style.display = isVideo ? 'block' : 'none';
+        video.replaceChildren();
+
+        if (isVideo) {
+            const embedUrl = new URL(item.embed_url);
+            embedUrl.searchParams.set('autoplay', '1');
+            embedUrl.searchParams.set('playsinline', '1');
+            const frame = document.createElement('iframe');
+            frame.src = embedUrl.toString();
+            frame.title = item.caption || 'Video';
+            frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture';
+            frame.allowFullscreen = true;
+            video.appendChild(frame);
+        } else {
+            img.src = item.url;
+            img.alt = item.caption || '';
+        }
+
         document.getElementById('lightbox-counter').textContent = `${_lbIndex + 1} / ${total}`;
         document.getElementById('lightbox-caption').textContent = item.caption || '';
 
@@ -682,14 +742,21 @@
     }
 
     function lightboxStep(delta) {
-        const total = window._businessPhotos.length;
+        const list = window._businessMediaLists[_lbList];
+        const total = list.length;
         if (total < 2) { return; }
-        _lbIndex = (_lbIndex + delta + total) % total;
+        const nextIndex = (_lbIndex + delta + total) % total;
+        if (playInNativeApp(list[nextIndex])) {
+            closeLightbox();
+            return;
+        }
+        _lbIndex = nextIndex;
         renderLightboxItem();
     }
 
     function closeLightbox() {
         document.getElementById('lightbox').classList.remove('active');
+        document.getElementById('lightbox-video').replaceChildren();
         document.body.style.overflow = '';
     }
 
