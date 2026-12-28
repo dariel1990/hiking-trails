@@ -39,6 +39,8 @@ class Business extends Model
         'icon_image',
         'is_featured',
         'is_active',
+        'overview_media_position',
+        'overview_media_layout',
     ];
 
     protected function casts(): array

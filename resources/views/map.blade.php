@@ -2384,9 +2384,11 @@
         return !!(media && (media.media_type === 'video_url' || media.media_type === 'video'));
     }
 
-    // Pro video content is gated; photos in the gallery stay free.
-    function _facilityMediaIsGatedVideo(media) {
-        return _isVideoMedia(media) && !window.xsIsPro();
+    // Pro video content is gated; photos in the gallery stay free, and so do the videos
+    // of any cache entry marked freeVideos (businesses).
+    function _facilityMediaIsGatedVideo(media, cacheKey) {
+        const freeVideos = !!(window._facilityMediaCache[cacheKey] || {}).freeVideos;
+        return _isVideoMedia(media) && !freeVideos && !window.xsIsPro();
     }
 
     const _lockIconSVG = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>';
@@ -2421,7 +2423,7 @@
         if (!data || !data.media || !data.media.length) { return; }
         const targetIndex = Math.max(0, Math.min(index || 0, data.media.length - 1));
         const clicked = data.media[targetIndex];
-        if (_facilityMediaIsGatedVideo(clicked)) {
+        if (_facilityMediaIsGatedVideo(clicked, facilityId)) {
             window.xsRequirePro('video');
             return;
         }
@@ -2436,8 +2438,9 @@
     }
 
     function _renderFacilityMediaItem() {
-        const { items, index } = _facilityModalState;
+        const { facilityId, items, index } = _facilityModalState;
         if (!items || !items.length) { return; }
+        const data = window._facilityMediaCache[facilityId] || {};
         const media = items[index];
         const total = items.length;
         const content   = document.getElementById('facility-modal-content');
@@ -2483,7 +2486,7 @@
         if (!items || !items.length) { return; }
         const total = items.length;
         const nextIndex = (_facilityModalState.index + delta + total) % total;
-        if (_facilityMediaIsGatedVideo(items[nextIndex])) {
+        if (_facilityMediaIsGatedVideo(items[nextIndex], _facilityModalState.facilityId)) {
             window.xsRequirePro('video');
             return;
         }
@@ -4608,7 +4611,7 @@
         // items: array of { url, thumbnail_url?, media_type?, caption? } — shows a small hero
         // thumbnail, or (for multiple items) a row of small thumbnails with a "+N more" overlay
         // on the last one. Clicking any thumbnail opens the full-size facility media modal.
-        _setMobileHero(items, name, cacheKey) {
+        _setMobileHero(items, name, cacheKey, freeVideos = false) {
             const hero = document.getElementById('mobile-trail-hero');
             const heroImg = document.getElementById('mobile-trail-hero-img');
             const heroGrid = document.getElementById('mobile-trail-hero-grid');
@@ -4627,7 +4630,7 @@
             }
 
             window._facilityMediaCache = window._facilityMediaCache || {};
-            window._facilityMediaCache[cacheKey] = { name: name, media: items };
+            window._facilityMediaCache[cacheKey] = { name: name, media: items, freeVideos: freeVideos };
             hero.classList.remove('hidden');
 
             if (items.length === 1) {
@@ -4648,7 +4651,7 @@
             const remaining = items.length - maxVisible;
             heroGrid.innerHTML = items.slice(0, maxVisible).map((item, idx) => {
                 const isVideo = item.media_type === 'video_url' || item.media_type === 'video';
-                const locked = isVideo && !window.xsIsPro();
+                const locked = _facilityMediaIsGatedVideo(item, cacheKey);
                 const thumbnailUrl = item.thumbnail_url || item.url;
                 const overlay = (idx === maxVisible - 1 && remaining > 0 && !locked) ? `<div class="facility-media-overlay">+${remaining} more</div>` : '';
                 const videoBadge = (isVideo && !locked) ? '<div class="facility-video-badge">▶</div>' : '';
@@ -5471,7 +5474,7 @@
                     : (business.icon || '🏪');
                 placeholder.style.background = 'linear-gradient(135deg,#1e40af,#3b82f6)';
             }
-            this._setMobileHero(business.media || [], business.name, `business-${business.id}`);
+            this._setMobileHero(business.media || [], business.name, `business-${business.id}`, true);
             document.getElementById('mobile-trail-name').textContent = business.name;
             const diffRow = document.getElementById('mobile-trail-diff-row');
             let typeHtml = `<span style="font-size:12px;font-weight:600;color:#2563eb;">${escapeHtml(business.business_type_label || '')}</span>`;
@@ -5581,7 +5584,7 @@
             // Media gallery (includes every photo, even the one shown as the hero)
             const businessMediaCacheKey = `business-${business.id}`;
             window._facilityMediaCache = window._facilityMediaCache || {};
-            window._facilityMediaCache[businessMediaCacheKey] = { name: business.name, media: business.media || [] };
+            window._facilityMediaCache[businessMediaCacheKey] = { name: business.name, media: business.media || [], freeVideos: true };
             let mediaHTML = '';
             if (business.media && business.media.length > 0) {
                 const galleryItems = business.media;

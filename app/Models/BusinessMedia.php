@@ -102,7 +102,7 @@ class BusinessMedia extends Model
 
     private function extractYoutubeId(string $url): ?string
     {
-        preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/', $url, $matches);
+        preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?\s]+)/', $url, $matches);
 
         return $matches[1] ?? null;
     }
