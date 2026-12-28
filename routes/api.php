@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BillingController;
 use App\Http\Controllers\Api\EntitlementController;
 use App\Http\Controllers\Api\EventImportController;
+use App\Http\Controllers\Api\FavoriteTrailController;
 use App\Http\Controllers\Api\LegalController;
 use App\Http\Controllers\Api\ReviewPromptEventController;
 use App\Http\Controllers\Api\TownXploreController;
@@ -112,6 +113,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/me/password', [AuthController::class, 'updatePassword']);
     Route::delete('/me', [AuthController::class, 'deleteAccount']);
     Route::get('/me/entitlements', [EntitlementController::class, 'show']);
+    Route::get('/me/favorites', [FavoriteTrailController::class, 'index']);
+    Route::put('/me/favorites/{trailId}', [FavoriteTrailController::class, 'store'])->whereNumber('trailId');
+    Route::delete('/me/favorites/{trailId}', [FavoriteTrailController::class, 'destroy'])->whereNumber('trailId');
     Route::get('/legal/status', [LegalController::class, 'status']);
     Route::post('/legal/accept', [LegalController::class, 'accept']);
 
