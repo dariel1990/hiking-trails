@@ -274,9 +274,16 @@ class AuthController extends Controller
         return response()->json($this->userPayload($user));
     }
 
-    public function updatePassword(UpdatePasswordRequest $request): Response
+    public function updatePassword(UpdatePasswordRequest $request): Response|JsonResponse
     {
         $user = $request->user();
+
+        if (blank($user->password)) {
+            return response()->json(
+                ['message' => 'This account signs in with Google or Apple, so it has no password to change.'],
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+            );
+        }
 
         if (! Hash::check($request->string('current_password')->value(), $user->password)) {
             return response()->json(['message' => 'Current password is incorrect'], Response::HTTP_UNPROCESSABLE_ENTITY);
@@ -362,6 +369,7 @@ class AuthController extends Controller
             'name' => $user->name,
             'email' => $user->email,
             'avatar_url' => $user->avatar_url,
+            'has_password' => filled($user->password),
         ];
     }
 }

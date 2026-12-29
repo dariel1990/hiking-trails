@@ -3,6 +3,7 @@
 namespace Tests\Feature\Api;
 
 use App\Models\Subscription;
+use App\Notifications\SubscriptionCanceledNotification;
 use App\Services\GooglePlaySubscriptionVerifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -90,8 +91,58 @@ class BillingRtdnTest extends TestCase
         ]))->assertNoContent();
 
         $subscription->refresh();
-        $this->assertSame('canceled', $subscription->status);
+        $this->assertSame('active', $subscription->status);
         $this->assertFalse($subscription->auto_renewing);
         $this->assertSame(3, $subscription->latest_notification_type);
+        $this->assertTrue($subscription->isEntitled());
+        Notification::assertSentTo($subscription->user, SubscriptionCanceledNotification::class);
+
+        $this->travel(6)->days();
+        $this->assertFalse($subscription->fresh()->isEntitled());
+    }
+
+    public function test_canceling_after_the_paid_time_ran_out_ends_pro(): void
+    {
+        $this->assertNotEntitledAfter('SUBSCRIPTION_STATE_CANCELED', now()->subHour()->toIso8601String());
+    }
+
+    public function test_a_revoked_purchase_ends_pro_at_once(): void
+    {
+        $this->assertNotEntitledAfter('SUBSCRIPTION_STATE_EXPIRED', now()->subMinute()->toIso8601String());
+    }
+
+    public function test_migration_restores_canceled_subscribers_with_time_left_only(): void
+    {
+        $canceledOnGoogle = ['platform' => 'android', 'status' => 'canceled', 'raw_payload' => ['subscriptionState' => 'SUBSCRIPTION_STATE_CANCELED']];
+        $timeLeft = Subscription::factory()->create([...$canceledOnGoogle, 'expires_at' => now()->addDays(5)]);
+        $ranOut = Subscription::factory()->create([...$canceledOnGoogle, 'expires_at' => now()->subDay()]);
+        $byAdmin = Subscription::factory()->create([...$canceledOnGoogle, 'expires_at' => now()->addDays(5), 'raw_payload' => ['subscriptionState' => 'SUBSCRIPTION_STATE_ACTIVE']]);
+
+        (require glob(database_path('migrations/*restore_pro_for_canceled_google_play_subscriptions.php'))[0])->up();
+
+        $this->assertTrue($timeLeft->fresh()->isEntitled());
+        $this->assertFalse($timeLeft->fresh()->auto_renewing);
+        $this->assertSame('canceled', $ranOut->fresh()->status);
+        $this->assertSame('canceled', $byAdmin->fresh()->status);
+    }
+
+    private function assertNotEntitledAfter(string $state, string $expiryTime): void
+    {
+        $subscription = Subscription::factory()->create(['purchase_token' => 'tok_known', 'status' => 'active']);
+
+        $this->mock(GooglePlaySubscriptionVerifier::class, function (MockInterface $m) use ($state, $expiryTime): void {
+            $m->shouldReceive('getSubscription')->once()->andReturn([
+                'subscriptionState' => $state,
+                'lineItems' => [['expiryTime' => $expiryTime]],
+            ]);
+        });
+
+        $this->postJson('/api/billing/rtdn?token=shhh', $this->envelope([
+            'notificationType' => 12,
+            'purchaseToken' => 'tok_known',
+        ]))->assertNoContent();
+
+        $this->assertSame('expired', $subscription->fresh()->status);
+        $this->assertFalse($subscription->fresh()->isEntitled());
     }
 }

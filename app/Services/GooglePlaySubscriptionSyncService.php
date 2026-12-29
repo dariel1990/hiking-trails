@@ -20,17 +20,36 @@ class GooglePlaySubscriptionSyncService
      */
     public function attributesFromPayload(array $payload): array
     {
-        $state = (string) ($payload['subscriptionState'] ?? '');
         $line = (array) ($payload['lineItems'][0] ?? []);
         $expiryRaw = $line['expiryTime'] ?? null;
 
         return [
-            'status' => Subscription::GOOGLE_STATE_MAP[$state] ?? 'expired',
+            'status' => $this->statusFromPayload($payload),
             'expires_at' => $expiryRaw ? Carbon::parse($expiryRaw) : null,
             'auto_renewing' => (bool) ($line['autoRenewingPlan']['autoRenewEnabled'] ?? false),
             'is_trial' => $this->isTrial($line),
             'raw_payload' => $payload,
         ];
+    }
+
+    /**
+     * Canceling on Google Play only stops the renewal: the subscriber keeps Pro until the
+     * expiry date. That is stored as on Stripe and Apple, "active" with auto-renewal off, and
+     * the hourly expire-lapsed command ends it. A refunded and revoked purchase is reported
+     * by Google as expired, so it still ends at once.
+     *
+     * @param  array<string, mixed>  $payload  A subscriptionsv2.get response.
+     */
+    public function statusFromPayload(array $payload): string
+    {
+        $status = Subscription::GOOGLE_STATE_MAP[(string) ($payload['subscriptionState'] ?? '')] ?? 'expired';
+        $expiryRaw = $payload['lineItems'][0]['expiryTime'] ?? null;
+
+        if ($status !== 'canceled' || ! $expiryRaw) {
+            return $status;
+        }
+
+        return Carbon::parse($expiryRaw)->isFuture() ? 'active' : 'expired';
     }
 
     /**

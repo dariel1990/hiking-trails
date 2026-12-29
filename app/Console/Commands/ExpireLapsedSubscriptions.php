@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Subscription;
+use App\Services\GooglePlaySubscriptionSyncService;
 use App\Services\GooglePlaySubscriptionVerifier;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
@@ -93,11 +94,10 @@ class ExpireLapsedSubscriptions extends Command
             $payload = app(GooglePlaySubscriptionVerifier::class)
                 ->getSubscription($subscription->purchase_token);
 
-            $state = (string) ($payload['subscriptionState'] ?? '');
             $expiryRaw = $payload['lineItems'][0]['expiryTime'] ?? null;
 
             $subscription->fill([
-                'status' => Subscription::GOOGLE_STATE_MAP[$state] ?? 'expired',
+                'status' => app(GooglePlaySubscriptionSyncService::class)->statusFromPayload($payload),
                 'expires_at' => $expiryRaw ? Carbon::parse($expiryRaw) : null,
                 'auto_renewing' => (bool) ($payload['lineItems'][0]['autoRenewingPlan']['autoRenewEnabled'] ?? false),
                 'raw_payload' => $payload,

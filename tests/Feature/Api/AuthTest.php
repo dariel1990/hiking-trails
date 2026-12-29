@@ -431,6 +431,7 @@ class AuthTest extends TestCase
                 'name' => 'Jane Hiker',
                 'email' => $user->email,
                 'avatar_url' => null,
+                'has_password' => true,
             ]);
     }
 
