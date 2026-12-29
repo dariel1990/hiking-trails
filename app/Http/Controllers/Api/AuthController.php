@@ -247,10 +247,23 @@ class AuthController extends Controller
         return response()->json($this->userPayload($request->user()));
     }
 
+    /**
+     * The mobile apps send a single `name` field, so split it to keep the
+     * website's first and last name in step. A name that already matches keeps
+     * its split, such as "Mary Ann" and "Cruz".
+     */
     public function updateProfile(UpdateProfileRequest $request): JsonResponse
     {
         $user = $request->user();
-        $user->name = $request->string('name')->value();
+        $name = $request->string('name')->trim()->value();
+
+        if ($name !== trim("{$user->first_name} {$user->last_name}")) {
+            $nameParts = preg_split('/\s+/', $name, 2);
+            $user->first_name = $nameParts[0];
+            $user->last_name = $nameParts[1] ?? '';
+        }
+
+        $user->name = $name;
         $user->save();
 
         return response()->json($this->userPayload($user));

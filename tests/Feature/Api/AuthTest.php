@@ -451,4 +451,50 @@ class AuthTest extends TestCase
 
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
+
+    public function test_changing_the_name_in_the_app_updates_first_and_last_name(): void
+    {
+        $user = User::factory()->create(['name' => 'Old Name', 'first_name' => 'Old', 'last_name' => 'Name']);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/me', ['name' => 'Jane Mary Hiker'])
+            ->assertOk();
+
+        $user->refresh();
+        $this->assertSame('Jane Mary Hiker', $user->name);
+        $this->assertSame('Jane', $user->first_name);
+        $this->assertSame('Mary Hiker', $user->last_name);
+
+        $this->actingAs($user)->get('/settings/profile')
+            ->assertOk()
+            ->assertSee('value="Jane"', false)
+            ->assertSee('value="Mary Hiker"', false);
+    }
+
+    public function test_saving_an_unchanged_name_in_the_app_keeps_the_first_and_last_name_split(): void
+    {
+        $user = User::factory()->create(['name' => 'Mary Ann Cruz', 'first_name' => 'Mary Ann', 'last_name' => 'Cruz']);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/me', ['name' => 'Mary Ann Cruz'])
+            ->assertOk();
+
+        $user->refresh();
+        $this->assertSame('Mary Ann', $user->first_name);
+        $this->assertSame('Cruz', $user->last_name);
+    }
+
+    public function test_a_one_word_name_from_the_app_clears_the_last_name(): void
+    {
+        $user = User::factory()->create(['name' => 'Jane Hiker', 'first_name' => 'Jane', 'last_name' => 'Hiker']);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/me', ['name' => 'Cher'])
+            ->assertOk();
+
+        $user->refresh();
+        $this->assertSame('Cher', $user->name);
+        $this->assertSame('Cher', $user->first_name);
+        $this->assertSame('', $user->last_name);
+    }
 }

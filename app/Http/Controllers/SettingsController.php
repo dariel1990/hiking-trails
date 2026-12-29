@@ -20,15 +20,24 @@ use Throwable;
 
 class SettingsController extends Controller
 {
+    /**
+     * The full name is what everyone sees, so it wins when the separate names
+     * no longer match it (names changed in the apps used to update only it).
+     */
     public function profile(Request $request): View
     {
         $user = $request->user();
-        [$fallbackFirst, $fallbackLast] = array_pad(explode(' ', $user->name, 2), 2, '');
+        $firstName = (string) $user->first_name;
+        $lastName = (string) $user->last_name;
+
+        if (trim("{$firstName} {$lastName}") !== trim($user->name)) {
+            [$firstName, $lastName] = array_pad(preg_split('/\s+/', trim($user->name), 2), 2, '');
+        }
 
         return view('settings.profile', [
             'user' => $user,
-            'firstName' => $user->first_name ?? $fallbackFirst,
-            'lastName' => $user->last_name ?? $fallbackLast,
+            'firstName' => $firstName,
+            'lastName' => $lastName,
         ]);
     }
 
