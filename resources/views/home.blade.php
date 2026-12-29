@@ -8,7 +8,7 @@
     @include('partials.hero-map-background')
 
     <!-- Content - Properly centered -->
-    <div class="relative z-30 text-center text-white max-w-6xl mx-auto px-4 flex flex-col justify-center py-12 md:py-16">
+    <div class="relative z-30 w-full min-w-0 text-center text-white max-w-6xl mx-auto px-4 flex flex-col justify-center py-12 md:py-16">
         @includeWhen($xploreTowns->isNotEmpty(), 'towns._home-continue')
 
         <!-- Badge -->
@@ -20,7 +20,7 @@
         
         <!-- Main Headline -->
         <div class="slide-in-up mb-6">
-            <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold leading-tight">
+            <h1 class="-mx-4 break-words text-4xl md:text-6xl lg:text-7xl font-bold leading-tight">
                 <span class="text-white text-shadow-lg">Be The Story.</span><br>
                 <span class="text-accent-500 text-shadow-lg">
                     Explore Responsibly.
@@ -53,7 +53,7 @@
             @php
                 $secondaryLinkClass = 'flex-1 sm:flex-none inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap bg-white/10 hover:bg-white hover:text-forest-900 border border-white/40 text-white font-medium px-2 sm:px-5 rounded-full transition-colors duration-200 text-sm sm:text-base backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
             @endphp
-            <div class="max-w-md sm:max-w-none mx-auto flex justify-center mt-4 gap-2 sm:gap-3">
+            <div class="max-w-md sm:max-w-none mx-auto flex flex-wrap justify-center mt-4 gap-2 sm:gap-3">
                 <a href="{{ route('tours.index') }}" class="{{ $secondaryLinkClass }}">🧭 Tours</a>
                 <a href="{{ route('local-events.index') }}" class="{{ $secondaryLinkClass }}">🎉 Events</a>
                 @if($shopUrl = setting('shop_url'))

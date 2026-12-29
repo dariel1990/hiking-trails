@@ -143,4 +143,15 @@ class HomeActivityTilesTest extends TestCase
 
         return $trail;
     }
+
+    /**
+     * Large phone text used to push the top of the page wider than the screen, cutting its edges.
+     */
+    public function test_home_hero_stays_within_the_screen_with_large_text(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('relative z-30 w-full min-w-0', false)
+            ->assertSee('flex flex-wrap justify-center mt-4', false);
+    }
 }
