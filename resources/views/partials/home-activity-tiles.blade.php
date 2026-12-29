@@ -13,7 +13,7 @@
                 @else
                     <span class="text-xl leading-none" aria-hidden="true">{{ $tile['icon'] }}</span>
                 @endif
-                {{ $tile['label'] }}
+                <span class="max-w-full break-words">{{ $tile['label'] }}</span>
             </a>
         @endforeach
     </div>
