@@ -2475,8 +2475,6 @@ function initTrailMap() {
 
     // ── Focus feature (highlight card click) ─────────────────────────────────
     window.focusFeature = function(coordinates, name) {
-        // Points of interest are a Pro feature.
-        if (!window.xsIsPro()) { window.xsRequirePro('poi'); return; }
         document.querySelector('[data-tab="route"]').click();
         setTimeout(() => {
             map.flyTo({ center: [coordinates[1], coordinates[0]], zoom: 16, duration: 800 });

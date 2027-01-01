@@ -1865,8 +1865,6 @@ function closeTrailDetailsCard() {
 
 // Show facility details in the same card
 function showFacilityDetailsCard(facility) {
-    // Points of interest (facilities) are a Pro feature.
-    if (!window.xsIsPro()) { window.xsRequirePro('poi'); return; }
     if (isMobileDevice()) { showMobileFacilityCard(facility); return; }
     const card = document.getElementById('trail-details-card');
     const typeLabel = facility.facility_type.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());

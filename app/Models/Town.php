@@ -129,7 +129,7 @@ class Town extends Model
 
     /**
      * The map link for one of the town's facilities on its branded page. The
-     * `from` parameter lets a free town's facility open without the Pro sign-up.
+     * `from` parameter lets older app versions skip their Pro sign-up for it.
      */
     public function facilityMapUrl(Facility $facility): string
     {

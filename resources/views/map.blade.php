@@ -4398,8 +4398,6 @@
         }
 
         showHighlightInfo(trail, highlight) {
-            // Trail highlights (points of interest along a trail) are a Pro feature.
-            if (!window.xsIsPro()) { window.xsRequirePro('highlight'); return; }
             if (this._isMobileViewport()) {
                 this.showMobileHighlightCard(trail, highlight);
                 return;
@@ -5733,9 +5731,6 @@
         }
 
         openFacilityPanel(facility) {
-            // Only "Point of Interest" facilities are Pro; every other facility type is free.
-            // One opened from a free town's branded page (see config/towns.php) is free too.
-            if (facility.facility_type === 'point_of_interest' && facility.id !== @json($freeFacilityId ?? null) && !window.xsIsPro()) { window.xsRequirePro('poi'); return; }
             if (this._isMobileViewport()) {
                 this.showMobileFacilityCard(facility);
                 return;

@@ -61,7 +61,6 @@
         <ul class="space-y-3">
             @foreach([
                 ['icon' => 'M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7', 'label' => 'Offline maps', 'sub' => 'Download any trail for offline use'],
-                ['icon' => 'M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z M15 11a3 3 0 11-6 0 3 3 0 016 0z', 'label' => 'Points of interest', 'sub' => 'Curated spots across the map'],
                 ['icon' => 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M3 8h12a2 2 0 012 2v4a2 2 0 01-2 2H3a2 2 0 01-2-2v-4a2 2 0 012-2z', 'label' => 'Pro video content', 'sub' => 'In-depth trail guides'],
                 ['icon' => 'M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', 'label' => 'GPX downloads', 'sub' => 'Export routes to your GPS device'],
             ] as $feature)
@@ -110,11 +109,11 @@
             </svg>
         </div>
         <h3 class="text-lg font-bold text-gray-900 mb-2">Upgrade to Pro</h3>
-        <p class="text-sm text-gray-500 max-w-xs mx-auto leading-relaxed mb-7">Get offline maps, curated points of interest, Pro video guides, and GPX downloads.</p>
+        <p class="text-sm text-gray-500 max-w-xs mx-auto leading-relaxed mb-7">Get offline maps, Pro video guides, and GPX downloads.</p>
 
         {{-- Feature pills --}}
         <div class="flex flex-wrap justify-center gap-2 mb-8">
-            @foreach(['Offline maps', 'Points of interest', 'Pro videos', 'GPX downloads'] as $feat)
+            @foreach(['Offline maps', 'Pro videos', 'GPX downloads'] as $feat)
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                     {{ $feat }}

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityType;
-use App\Models\Facility;
 use App\Models\LightsContest;
 use App\Models\Town;
 use App\Models\Trail;
@@ -462,36 +461,13 @@ class TrailController extends Controller
         // Drives the municipality legend and the Town section of All Filters.
         $towns = Town::active()->ordered()->get();
 
-        $freeFacilityId = $this->freeFacilityId($request);
-
         // Towns whose branding the navigation takes on while the map is on them.
         $xploreTowns = $towns->filter(fn (Town $town) => $town->hasBrandedPage())->values();
         $navTown = $xploreTowns->firstWhere('slug', $request->query('town'))
             ?? $xploreTowns->firstWhere('landing_path', $request->query('from'));
         $xploreNavItems = $xploreTowns->mapWithKeys(fn (Town $town) => [$town->id => TownLandingController::navItemsFor($town)]);
 
-        return view('map', compact('activities', 'mapboxToken', 'focusCoordinates', 'towns', 'initialSeason', 'freeFacilityId', 'xploreTowns', 'navTown', 'xploreNavItems'));
-    }
-
-    /**
-     * The facility a visitor opened from a free town's branded page
-     * (/map?facility={id}&from={landing_path}), which skips the Pro sign-up.
-     * Null unless the facility really belongs to that town.
-     */
-    private function freeFacilityId(Request $request): ?int
-    {
-        $from = $request->query('from');
-        $facilityId = $request->query('facility');
-
-        if (! is_string($from) || ! is_string($facilityId) || ! ctype_digit($facilityId)) {
-            return null;
-        }
-
-        $town = Town::active()->firstWhere('landing_path', $from);
-
-        return $town?->givesFreeFacilities()
-            ? Facility::active()->inTown($town)->whereKey($facilityId)->value('id')
-            : null;
+        return view('map', compact('activities', 'mapboxToken', 'focusCoordinates', 'towns', 'initialSeason', 'xploreTowns', 'navTown', 'xploreNavItems'));
     }
 
     /**
