@@ -204,7 +204,7 @@ class HoustonBrandingTest extends TestCase
             ->assertDontSee('Closed Shelter');
     }
 
-    public function test_only_houstons_own_facility_skips_the_pro_sign_up_on_the_map(): void
+    public function test_points_of_interest_open_on_the_map_without_pro(): void
     {
         $houston = Town::factory()->branded('houston')->create(['name' => 'Houston']);
         $burnsLake = Town::factory()->branded('burns-lake')->create(['name' => 'Burns Lake']);
@@ -212,19 +212,15 @@ class HoustonBrandingTest extends TestCase
         $centre = Facility::create($place + ['town_id' => $houston->id, 'name' => 'Houston Visitor Centre']);
         $other = Facility::create($place + ['town_id' => $burnsLake->id, 'name' => 'Burns Lake Museum']);
 
-        $this->get($houston->facilityMapUrl($centre))->assertOk()->assertViewHas('freeFacilityId', $centre->id);
-
+        $this->assertStringContainsString('from=houston', $houston->facilityMapUrl($centre));
         $this->assertStringNotContainsString('from=', $burnsLake->facilityMapUrl($other));
 
-        foreach ([
-            ['facility' => $centre->id],
-            ['facility' => $other->id, 'from' => 'houston'],
-            ['facility' => $other->id, 'from' => 'burns-lake'],
-            ['facility' => 'abc', 'from' => 'houston'],
-            ['facility' => [$centre->id], 'from' => ['houston']],
-            [],
-        ] as $query) {
-            $this->get(route('map', $query))->assertOk()->assertViewHas('freeFacilityId', null);
+        foreach ([$houston->facilityMapUrl($centre), $burnsLake->facilityMapUrl($other), route('map')] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertDontSee("xsRequirePro('poi')", false)
+                ->assertDontSee("xsRequirePro('highlight')", false)
+                ->assertSee("xsRequirePro('video')", false);
         }
     }
 

@@ -33,7 +33,7 @@ class SetupStripeProducts extends Command
             if (! $product) {
                 $product = $stripe->products->create([
                     'name' => 'XploreSmithers Pro',
-                    'description' => 'Offline maps, unique points of interest, Pro video content, and GPX downloads.',
+                    'description' => 'Offline maps, Pro video content, and GPX downloads.',
                     'metadata' => ['xs_key' => 'pro'],
                 ]);
                 $this->info("Created product {$product->id}");

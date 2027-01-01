@@ -20,9 +20,8 @@ return [
     | Towns Whose Points Of Interest Open Free From Their Branded Page
     |--------------------------------------------------------------------------
     |
-    | Points of interest on the map are a Pro feature. For these landing paths,
-    | a facility opened from the town's branded page skips the Pro sign-up.
-    | Opening any other point of interest on the map still needs Pro.
+    | Points of interest are free for everyone. This is only read by app versions
+    | released before that change, which still ask for Pro except for these towns.
     |
     */
 
