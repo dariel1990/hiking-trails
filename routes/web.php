@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ActivityTypeController;
+use App\Http\Controllers\Admin\AdminActivityLogController;
 use App\Http\Controllers\Admin\AdminAnalyticsController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdminEmailLogController;
@@ -67,6 +68,27 @@ Route::get('/.well-known/assetlinks.json', function () {
             'sha256_cert_fingerprints' => $fingerprints,
         ],
     ]]);
+});
+
+// iPhone Universal Links — the same pages the Android app opens
+Route::get('/.well-known/apple-app-site-association', function () {
+    $appId = config('services.ios_app.universal_link_app_id');
+
+    if (empty($appId)) {
+        return response()->json([], 404);
+    }
+
+    return response()->json([
+        'applinks' => [
+            'details' => [[
+                'appIDs' => [$appId],
+                'components' => array_map(
+                    fn (string $path): array => ['/' => $path],
+                    config('services.ios_app.link_paths', [])
+                ),
+            ]],
+        ],
+    ]);
 });
 
 // PUBLIC ROUTES (No authentication required)
@@ -211,14 +233,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/device-analytics', [DeviceAnalyticsController::class, 'index'])->name('device-analytics.index');
 
         // User management
-        Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+        Route::get('users/export', [UserController::class, 'export'])->name('users.export');
+        Route::resource('users', UserController::class)->whereNumber('user');
 
         // Subscription management
         Route::get('subscriptions', [AdminSubscriptionController::class, 'index'])->name('subscriptions.index');
+        Route::get('subscriptions/export', [AdminSubscriptionController::class, 'export'])->name('subscriptions.export');
         Route::get('subscriptions/notify-admins', [AdminSubscriptionController::class, 'notifyAdmins'])->name('subscriptions.notify-admins');
         Route::get('subscriptions/{subscription}', [AdminSubscriptionController::class, 'show'])->name('subscriptions.show');
-        Route::post('subscriptions/{subscription}/cancel', [AdminSubscriptionController::class, 'cancel'])->name('subscriptions.cancel');
         Route::post('subscriptions/{subscription}/extend', [AdminSubscriptionController::class, 'extend'])->name('subscriptions.extend');
+
+        // Activity logs
+        Route::get('activity-logs', [AdminActivityLogController::class, 'index'])->name('activity-logs.index');
+        Route::get('activity-logs/export', [AdminActivityLogController::class, 'export'])->name('activity-logs.export');
 
         // Email logs
         Route::get('email-logs', [AdminEmailLogController::class, 'index'])->name('email-logs.index');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\IosTrialRefusalRequest;
 use App\Models\Subscription;
 use App\Services\AppStoreSubscriptionVerifier;
 use App\Services\GooglePlaySubscriptionSyncService;
@@ -135,6 +136,31 @@ class BillingController extends Controller
         // No acknowledge step on iOS — StoreKit transactions are finished by
         // the app itself (completePurchase).
         return $this->entitlementResponse($subscription, $subscription->isEntitled());
+    }
+
+    /**
+     * Apple only knows about trials on the Apple account. When this account has
+     * had Pro from Google Play or the website, the app attaches this note to the
+     * purchase so Apple charges from day one. Null when the trial is still theirs.
+     */
+    public function iosTrialRefusal(
+        IosTrialRefusalRequest $request,
+        AppStoreSubscriptionVerifier $appStore,
+    ): JsonResponse {
+        if ($request->user()->isEligibleForProTrial()) {
+            return response()->json(['refusal' => null]);
+        }
+
+        try {
+            return response()->json(['refusal' => $appStore->trialRefusal(
+                $request->string('productId')->value(),
+                $request->string('transactionId')->value(),
+            )]);
+        } catch (Throwable $e) {
+            Log::warning('App Store trial refusal could not be signed', ['error' => $e->getMessage()]);
+
+            return response()->json(['message' => 'Could not prepare the purchase'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
     }
 
     private function entitlementResponse(Subscription $subscription, bool $isActive): JsonResponse

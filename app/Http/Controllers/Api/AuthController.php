@@ -18,6 +18,7 @@ use App\Notifications\PasswordChangedNotification;
 use App\Notifications\WelcomeNotification;
 use App\Services\AppleIdTokenVerifier;
 use App\Services\LegalDocumentService;
+use App\Services\UserActivityLogger;
 use Google\Client as GoogleClient;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\JsonResponse;
@@ -76,10 +77,16 @@ class AuthController extends Controller
         $user = User::where('email', $request->string('email')->value())->first();
 
         if (! $user || ! Hash::check($request->string('password')->value(), $user->password)) {
+            if ($user) {
+                app(UserActivityLogger::class)->record('sign_in_failed', $user, ['device' => $this->deviceName($request)]);
+            }
+
             return response()->json(['message' => 'Invalid credentials'], Response::HTTP_UNAUTHORIZED);
         }
 
         if (! $user->is_active) {
+            app(UserActivityLogger::class)->record('sign_in_blocked', $user, ['device' => $this->deviceName($request)]);
+
             return response()->json(['message' => 'This account has been deactivated'], Response::HTTP_FORBIDDEN);
         }
 
@@ -237,7 +244,10 @@ class AuthController extends Controller
 
     public function logout(Request $request): Response
     {
-        $request->user()->currentAccessToken()->delete();
+        $token = $request->user()->currentAccessToken();
+        $token->delete();
+
+        app(UserActivityLogger::class)->record('signed_out', $request->user(), ['device' => $token->name]);
 
         return response()->noContent();
     }
@@ -370,9 +380,16 @@ class AuthController extends Controller
 
     private function issueToken(User $user, Request $request): string
     {
-        $deviceName = trim((string) $request->input('device_name')) ?: 'android';
+        $deviceName = $this->deviceName($request);
+
+        app(UserActivityLogger::class)->record('signed_in', $user, ['device' => $deviceName]);
 
         return $user->createToken($deviceName)->plainTextToken;
+    }
+
+    private function deviceName(Request $request): string
+    {
+        return trim((string) $request->input('device_name')) ?: 'android';
     }
 
     private function userPayload(User $user): array

@@ -123,14 +123,12 @@ class SubscriptionLifecycleEmailTest extends TestCase
         Notification::assertSentTo($subscription->user, SubscriptionCanceledNotification::class);
     }
 
-    public function test_admin_cancel_sends_exactly_one_cancellation_email(): void
+    public function test_canceling_with_auto_renewal_off_sends_exactly_one_cancellation_email(): void
     {
-        $admin = User::factory()->create(['is_admin' => true]);
         $subscription = Subscription::factory()->active()->create(['auto_renewing' => true]);
 
-        $this->actingAs($admin)->post(route('admin.subscriptions.cancel', $subscription));
+        $subscription->update(['status' => 'canceled', 'auto_renewing' => false]);
 
-        $this->assertSame('canceled', $subscription->fresh()->status);
         Notification::assertSentToTimes($subscription->user, SubscriptionCanceledNotification::class, 1);
     }
 

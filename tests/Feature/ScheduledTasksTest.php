@@ -19,6 +19,7 @@ class ScheduledTasksTest extends TestCase
 
         $this->assertContains('carousel:expire', $commands);
         $this->assertContains('events:expire', $commands);
+        $this->assertContains('model:prune', $commands);
     }
 
     /**

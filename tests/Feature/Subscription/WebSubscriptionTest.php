@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Subscription;
 
+use App\Models\Setting;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Services\StripeSubscriptionService;
@@ -143,5 +144,63 @@ class WebSubscriptionTest extends TestCase
         $this->assertSame('in_grace_period', $service->mapStatus('past_due'));
         $this->assertSame('expired', $service->mapStatus('canceled'));
         $this->assertSame('expired', $service->mapStatus('unpaid'));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function checkoutSubscriptionData(User $user): array
+    {
+        config()->set('services.stripe.secret', 'sk_test_x');
+
+        return app(StripeSubscriptionService::class)
+            ->checkoutParams($user, 'monthly', 'https://a.test', 'https://b.test')['subscription_data'];
+    }
+
+    public function test_a_new_subscriber_checks_out_with_the_free_trial(): void
+    {
+        $user = User::factory()->create();
+
+        $this->assertSame(7, $this->checkoutSubscriptionData($user)['trial_period_days']);
+        $this->actingAs($user)->get('/pro')->assertSee('Try Pro free for 7 days.');
+        $this->actingAs($user)->get(route('settings.subscription'))->assertSee('Try free for 7 days');
+    }
+
+    public function test_an_earlier_subscription_from_any_store_ends_the_free_trial(): void
+    {
+        config()->set('services.stripe.enabled', true);
+
+        foreach (['web', 'ios', 'android'] as $store) {
+            $user = User::factory()->create();
+            $factory = Subscription::factory()->expired();
+            if ($store !== 'android') {
+                $factory = $factory->{$store}();
+            }
+            $factory->create(['user_id' => $user->id]);
+
+            $this->assertArrayNotHasKey('trial_period_days', $this->checkoutSubscriptionData($user), $store);
+
+            foreach (['/pro', '/', route('settings.subscription')] as $page) {
+                $this->actingAs($user)->get($page)->assertOk()
+                    ->assertDontSee('Try Pro free')
+                    ->assertDontSee('Try free for');
+            }
+            $this->actingAs($user)->get('/pro')->assertSee('Your plan starts today.');
+        }
+    }
+
+    public function test_someone_elses_subscription_does_not_end_the_free_trial(): void
+    {
+        Subscription::factory()->web()->expired()->create();
+
+        $this->assertSame(7, $this->checkoutSubscriptionData(User::factory()->create())['trial_period_days']);
+    }
+
+    public function test_checkout_leaves_the_trial_out_when_it_is_turned_off(): void
+    {
+        Setting::query()->updateOrCreate(['key' => 'trial_days'], ['value' => '0']);
+        cache()->flush();
+
+        $this->assertArrayNotHasKey('trial_period_days', $this->checkoutSubscriptionData(User::factory()->create()));
     }
 }

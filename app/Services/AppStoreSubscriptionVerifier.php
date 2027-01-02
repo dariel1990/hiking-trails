@@ -9,6 +9,7 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -231,6 +232,39 @@ class AppStoreSubscriptionVerifier
                 'exp' => $now + 300,
                 'aud' => 'appstoreconnect-v1',
                 'bid' => $this->bundle(),
+            ],
+            $this->privateKey(),
+            'ES256',
+            $keyId,
+        );
+    }
+
+    /**
+     * A signed note for StoreKit that this customer gets no free trial on this
+     * purchase, for people Apple would still give one to. Apple rejects it when
+     * it carries an `exp`; it works out the expiry from `iat` itself.
+     *
+     * @see https://developer.apple.com/documentation/storekit/generating-jws-to-sign-app-store-requests
+     */
+    public function trialRefusal(string $productId, string $transactionId): string
+    {
+        $issuerId = $this->issuerId ?? (string) config('services.app_store.issuer_id');
+        $keyId = $this->keyId ?? (string) config('services.app_store.key_id');
+
+        if (blank($issuerId) || blank($keyId)) {
+            throw new RuntimeException('APP_STORE_ISSUER_ID / APP_STORE_KEY_ID are not configured.');
+        }
+
+        return JWT::encode(
+            [
+                'iss' => $issuerId,
+                'iat' => time(),
+                'aud' => 'introductory-offer-eligibility',
+                'bid' => $this->bundle(),
+                'nonce' => (string) Str::uuid(),
+                'productId' => $productId,
+                'allowIntroductoryOffer' => false,
+                'transactionId' => $transactionId,
             ],
             $this->privateKey(),
             'ES256',
