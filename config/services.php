@@ -127,6 +127,20 @@ return [
     ],
 
     'ios_app' => [
+        // Team ID + bundle ID, for opening shared links in the app (not the App Store number below).
+        'universal_link_app_id' => env('IOS_UNIVERSAL_LINK_APP_ID', 'MX87QK6VWB.com.xploresmithers.app'),
+        'link_paths' => [
+            '/',
+            '/trails*',
+            '/fishing-lakes*',
+            '/trail-networks*',
+            '/businesses*',
+            '/map*',
+            '/local-events*',
+            '/tours*',
+            '/houston',
+        ],
+
         // Public App Store listing used by the marketing badges. Distinct from
         // the `app_store` block above, which holds In-App Purchase credentials.
         'app_store_url' => env('IOS_APP_STORE_URL'),

@@ -69,6 +69,27 @@ Route::get('/.well-known/assetlinks.json', function () {
     ]]);
 });
 
+// iPhone Universal Links — the same pages the Android app opens
+Route::get('/.well-known/apple-app-site-association', function () {
+    $appId = config('services.ios_app.universal_link_app_id');
+
+    if (empty($appId)) {
+        return response()->json([], 404);
+    }
+
+    return response()->json([
+        'applinks' => [
+            'details' => [[
+                'appIDs' => [$appId],
+                'components' => array_map(
+                    fn (string $path): array => ['/' => $path],
+                    config('services.ios_app.link_paths', [])
+                ),
+            ]],
+        ],
+    ]);
+});
+
 // PUBLIC ROUTES (No authentication required)
 Route::get('/', [TrailController::class, 'home'])->name('home');
 Route::get('/trails', [TrailController::class, 'index'])->name('trails.index');
