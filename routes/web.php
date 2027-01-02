@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ActivityTypeController;
+use App\Http\Controllers\Admin\AdminActivityLogController;
 use App\Http\Controllers\Admin\AdminAnalyticsController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdminEmailLogController;
@@ -232,14 +233,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/device-analytics', [DeviceAnalyticsController::class, 'index'])->name('device-analytics.index');
 
         // User management
-        Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+        Route::get('users/export', [UserController::class, 'export'])->name('users.export');
+        Route::resource('users', UserController::class)->whereNumber('user');
 
         // Subscription management
         Route::get('subscriptions', [AdminSubscriptionController::class, 'index'])->name('subscriptions.index');
+        Route::get('subscriptions/export', [AdminSubscriptionController::class, 'export'])->name('subscriptions.export');
         Route::get('subscriptions/notify-admins', [AdminSubscriptionController::class, 'notifyAdmins'])->name('subscriptions.notify-admins');
         Route::get('subscriptions/{subscription}', [AdminSubscriptionController::class, 'show'])->name('subscriptions.show');
-        Route::post('subscriptions/{subscription}/cancel', [AdminSubscriptionController::class, 'cancel'])->name('subscriptions.cancel');
         Route::post('subscriptions/{subscription}/extend', [AdminSubscriptionController::class, 'extend'])->name('subscriptions.extend');
+
+        // Activity logs
+        Route::get('activity-logs', [AdminActivityLogController::class, 'index'])->name('activity-logs.index');
+        Route::get('activity-logs/export', [AdminActivityLogController::class, 'export'])->name('activity-logs.export');
 
         // Email logs
         Route::get('email-logs', [AdminEmailLogController::class, 'index'])->name('email-logs.index');

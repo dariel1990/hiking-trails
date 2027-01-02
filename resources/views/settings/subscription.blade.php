@@ -130,7 +130,7 @@
         </button>
 
         <p class="mt-4 text-xs text-gray-400">
-            Try free for {{ config('services.stripe.trial_days', 7) }} days · Cancel anytime
+            {{ $trialDays > 0 ? "Try free for {$trialDays} days · " : '' }}Cancel anytime
         </p>
     </div>
 

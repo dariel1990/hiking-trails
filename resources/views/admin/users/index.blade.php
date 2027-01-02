@@ -4,6 +4,13 @@
 @section('page-title', 'Users')
 
 @section('content')
+@php
+    use App\Services\UserReportService as Report;
+
+    $timezone = config('app.local_timezone');
+    $isFiltered = collect($filters)->except(['sort', 'dir', 'private_emails'])->filter()->isNotEmpty();
+    $shown = array_filter(['private_emails' => $filters['private_emails']]);
+@endphp
 <div class="space-y-6">
 
     {{-- Page header --}}
@@ -25,7 +32,7 @@
     {{-- Stats --}}
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {{-- Total --}}
-        <div class="relative overflow-hidden rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <a href="{{ route('admin.users.index', $shown) }}" class="relative block overflow-hidden rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
             <div class="flex items-center justify-between">
                 <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100">
                     <svg class="h-5 w-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -34,13 +41,13 @@
                 </div>
                 <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Total</span>
             </div>
-            <p class="mt-4 text-3xl font-bold tabular-nums text-gray-900">{{ $users->total() }}</p>
+            <p class="mt-4 text-3xl font-bold tabular-nums text-gray-900">{{ $stats['total'] }}</p>
             <p class="mt-1 text-sm text-gray-500">registered accounts</p>
             <div class="absolute bottom-0 left-0 h-0.5 w-full bg-gray-200"></div>
-        </div>
+        </a>
 
         {{-- Active --}}
-        <div class="relative overflow-hidden rounded-xl border border-emerald-100 bg-white p-5 shadow-sm">
+        <a href="{{ route('admin.users.index', ['status' => 'active'] + $shown) }}" class="relative block overflow-hidden rounded-xl border border-emerald-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
             <div class="flex items-center justify-between">
                 <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50">
                     <svg class="h-5 w-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -49,13 +56,13 @@
                 </div>
                 <span class="text-xs font-medium text-emerald-400 uppercase tracking-wider">Active</span>
             </div>
-            <p class="mt-4 text-3xl font-bold tabular-nums text-emerald-700">{{ \App\Models\User::where('is_active', true)->count() }}</p>
+            <p class="mt-4 text-3xl font-bold tabular-nums text-emerald-700">{{ $stats['active'] }}</p>
             <p class="mt-1 text-sm text-gray-500">can log in</p>
             <div class="absolute bottom-0 left-0 h-0.5 w-full bg-emerald-400"></div>
-        </div>
+        </a>
 
         {{-- Admins --}}
-        <div class="relative overflow-hidden rounded-xl border border-blue-100 bg-white p-5 shadow-sm">
+        <a href="{{ route('admin.users.index', ['role' => 'admin'] + $shown) }}" class="relative block overflow-hidden rounded-xl border border-blue-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
             <div class="flex items-center justify-between">
                 <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50">
                     <svg class="h-5 w-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -64,13 +71,13 @@
                 </div>
                 <span class="text-xs font-medium text-blue-400 uppercase tracking-wider">Admins</span>
             </div>
-            <p class="mt-4 text-3xl font-bold tabular-nums text-blue-700">{{ \App\Models\User::where('is_admin', true)->count() }}</p>
+            <p class="mt-4 text-3xl font-bold tabular-nums text-blue-700">{{ $stats['admins'] }}</p>
             <p class="mt-1 text-sm text-gray-500">with full access</p>
             <div class="absolute bottom-0 left-0 h-0.5 w-full bg-blue-400"></div>
-        </div>
+        </a>
 
         {{-- Deactivated --}}
-        <div class="relative overflow-hidden rounded-xl border border-red-100 bg-white p-5 shadow-sm">
+        <a href="{{ route('admin.users.index', ['status' => 'suspended'] + $shown) }}" class="relative block overflow-hidden rounded-xl border border-red-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
             <div class="flex items-center justify-between">
                 <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-red-50">
                     <svg class="h-5 w-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -79,11 +86,34 @@
                 </div>
                 <span class="text-xs font-medium text-red-400 uppercase tracking-wider">Suspended</span>
             </div>
-            <p class="mt-4 text-3xl font-bold tabular-nums text-red-600">{{ \App\Models\User::where('is_active', false)->count() }}</p>
+            <p class="mt-4 text-3xl font-bold tabular-nums text-red-600">{{ $stats['suspended'] }}</p>
             <p class="mt-1 text-sm text-gray-500">blocked from login</p>
             <div class="absolute bottom-0 left-0 h-0.5 w-full bg-red-400"></div>
-        </div>
+        </a>
     </div>
+
+    {{-- Filters --}}
+    <form method="GET" action="{{ route('admin.users.index') }}" class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <input type="hidden" name="sort" value="{{ $filters['sort'] }}">
+        <input type="hidden" name="dir" value="{{ $filters['dir'] }}">
+        @if($filters['private_emails'])
+            <input type="hidden" name="private_emails" value="{{ $filters['private_emails'] }}">
+        @endif
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div class="sm:col-span-2">
+                @include('admin.partials.filter-input', ['name' => 'search', 'label' => 'Search', 'value' => $filters['search'], 'placeholder' => 'Name, email or phone'])
+            </div>
+            @include('admin.partials.filter-select', ['name' => 'plan', 'label' => 'Plan', 'options' => Report::PLANS, 'value' => $filters['plan'], 'all' => 'All plans'])
+            @include('admin.partials.filter-select', ['name' => 'role', 'label' => 'Role', 'options' => Report::ROLES, 'value' => $filters['role'], 'all' => 'All roles'])
+            @include('admin.partials.filter-select', ['name' => 'status', 'label' => 'Status', 'options' => Report::STATUSES, 'value' => $filters['status'], 'all' => 'All statuses'])
+            @include('admin.partials.filter-select', ['name' => 'verified', 'label' => 'Email verified', 'options' => Report::VERIFIED, 'value' => $filters['verified'], 'all' => 'Verified or not'])
+            @include('admin.partials.filter-select', ['name' => 'method', 'label' => 'Signs in with', 'options' => Report::METHODS, 'value' => $filters['method'], 'all' => 'Any method'])
+            @include('admin.partials.filter-select', ['name' => 'activity', 'label' => 'Last active', 'options' => Report::ACTIVITY, 'value' => $filters['activity'], 'all' => 'Any time'])
+            @include('admin.partials.filter-input', ['name' => 'from', 'label' => 'Joined from', 'type' => 'date', 'value' => $filters['from']])
+            @include('admin.partials.filter-input', ['name' => 'to', 'label' => 'Joined to', 'type' => 'date', 'value' => $filters['to']])
+        </div>
+        @include('admin.partials.filter-actions', ['clearUrl' => route('admin.users.index', $shown), 'isFiltered' => $isFiltered])
+    </form>
 
     {{-- Table --}}
     <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -91,19 +121,23 @@
         {{-- Table toolbar --}}
         <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
             <div>
-                <h3 class="text-sm font-semibold text-gray-900">All accounts</h3>
-                <p class="text-xs text-gray-400 mt-0.5">{{ $users->total() }} {{ Str::plural('user', $users->total()) }} total</p>
+                <h3 class="text-sm font-semibold text-gray-900">{{ $isFiltered ? 'Filtered accounts' : 'All accounts' }}</h3>
+                <p class="text-xs text-gray-400 mt-0.5">{{ $users->total() }} {{ Str::plural('user', $users->total()) }} {{ $isFiltered ? 'found' : 'total' }}</p>
+                @include('admin.partials.private-email-notice', ['count' => $privateEmailCount, 'noun' => 'account'])
             </div>
+            @include('admin.partials.export-button', ['url' => route('admin.users.export', array_filter($filters))])
         </div>
 
         <div class="relative w-full overflow-auto">
             <table class="w-full caption-bottom text-sm">
                 <thead>
                     <tr class="border-b border-gray-100 bg-gray-50/60">
-                        <th class="h-11 px-6 text-left align-middle text-xs font-semibold uppercase tracking-wider text-gray-400">User</th>
-                        <th class="h-11 px-4 text-left align-middle text-xs font-semibold uppercase tracking-wider text-gray-400">Role</th>
-                        <th class="h-11 px-4 text-left align-middle text-xs font-semibold uppercase tracking-wider text-gray-400">Status</th>
-                        <th class="h-11 px-4 text-left align-middle text-xs font-semibold uppercase tracking-wider text-gray-400">Joined</th>
+                        @include('admin.partials.sort-heading', ['key' => 'name', 'label' => 'User', 'padding' => 'px-6'])
+                        <th class="h-11 px-2.5 text-left align-middle text-xs font-semibold uppercase tracking-wider text-gray-400">Role</th>
+                        <th class="h-11 px-2.5 text-left align-middle text-xs font-semibold uppercase tracking-wider text-gray-400">Status</th>
+                        <th class="h-11 px-2.5 text-left align-middle text-xs font-semibold uppercase tracking-wider text-gray-400">Plan</th>
+                        @include('admin.partials.sort-heading', ['key' => 'created_at', 'label' => 'Joined', 'padding' => 'px-2.5'])
+                        @include('admin.partials.sort-heading', ['key' => 'last_active_at', 'label' => 'Last active', 'padding' => 'px-2.5'])
                         <th class="h-11 px-6 text-right align-middle text-xs font-semibold uppercase tracking-wider text-gray-400">Actions</th>
                     </tr>
                 </thead>
@@ -128,13 +162,13 @@
                                                 <span class="inline-flex items-center rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-600">you</span>
                                             @endif
                                         </div>
-                                        <div class="mt-0.5 text-xs text-gray-400 font-mono">{{ $user->email }}</div>
+                                        <div class="mt-0.5 max-w-[14rem] truncate text-xs text-gray-400 font-mono" title="{{ $user->email }}">{{ $user->email }}</div>
                                     </div>
                                 </div>
                             </td>
 
                             {{-- Role --}}
-                            <td class="px-4 py-4 align-middle">
+                            <td class="px-2.5 py-4 align-middle">
                                 @if($user->is_admin)
                                     <span class="inline-flex items-center rounded bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">
                                         Admin
@@ -147,7 +181,7 @@
                             </td>
 
                             {{-- Status --}}
-                            <td class="px-4 py-4 align-middle">
+                            <td class="px-2.5 py-4 align-middle">
                                 @if($user->is_active)
                                     <span class="inline-flex items-center gap-1.5 rounded bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
                                         <span class="relative flex h-1.5 w-1.5">
@@ -164,14 +198,41 @@
                                 @endif
                             </td>
 
+                            {{-- Plan --}}
+                            <td class="px-2.5 py-4 align-middle">
+                                @if($user->reportSubscription()?->isEntitled())
+                                    <span class="inline-flex items-center whitespace-nowrap rounded bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200">{{ $user->planLabel() }}</span>
+                                @else
+                                    <span class="whitespace-nowrap text-sm text-gray-500">{{ $user->planLabel() }}</span>
+                                @endif
+                            </td>
+
                             {{-- Joined --}}
-                            <td class="px-4 py-4 align-middle">
-                                <span class="text-sm tabular-nums text-gray-500">{{ $user->created_at->format('M j, Y') }}</span>
+                            <td class="px-2.5 py-4 align-middle">
+                                <span class="whitespace-nowrap text-sm tabular-nums text-gray-500">{{ $user->created_at->timezone($timezone)->format('M j, Y') }}</span>
+                            </td>
+
+                            {{-- Last active --}}
+                            <td class="px-2.5 py-4 align-middle">
+                                @if($user->last_active_at)
+                                    <span class="whitespace-nowrap text-sm tabular-nums text-gray-500" title="{{ $user->last_active_at->timezone($timezone)->format('M j, Y g:ia') }}">{{ $user->last_active_at->diffForHumans() }}</span>
+                                @else
+                                    <span class="text-sm text-gray-400">—</span>
+                                @endif
                             </td>
 
                             {{-- Actions --}}
                             <td class="py-4 pl-4 pr-6 align-middle">
                                 <div class="flex items-center justify-end gap-1">
+                                    <a href="{{ route('admin.users.show', $user) }}"
+                                        class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition-all hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 active:scale-95"
+                                        title="View user">
+                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                        </svg>
+                                        View
+                                    </a>
                                     <a href="{{ route('admin.users.edit', $user) }}"
                                         class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition-all hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 active:scale-95"
                                         title="Edit user">
@@ -208,15 +269,16 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-6 py-20 text-center">
+                            <td colspan="7" class="px-6 py-20 text-center">
                                 <div class="mx-auto max-w-sm">
                                     <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-gray-100">
                                         <svg class="h-7 w-7 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/>
                                         </svg>
                                     </div>
-                                    <h3 class="text-base font-semibold text-gray-900">No accounts yet</h3>
-                                    <p class="mt-1 text-sm text-gray-400">Create the first user account to get started.</p>
+                                    <h3 class="text-base font-semibold text-gray-900">{{ $isFiltered ? 'No matching accounts' : 'No accounts yet' }}</h3>
+                                    <p class="mt-1 text-sm text-gray-400">{{ $isFiltered ? 'Try changing or clearing the filters.' : 'Create the first user account to get started.' }}</p>
+                                    @unless($isFiltered)
                                     <a href="{{ route('admin.users.create') }}"
                                         class="mt-5 inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-gray-700 active:scale-95">
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -224,6 +286,7 @@
                                         </svg>
                                         Add first user
                                     </a>
+                                    @endunless
                                 </div>
                             </td>
                         </tr>

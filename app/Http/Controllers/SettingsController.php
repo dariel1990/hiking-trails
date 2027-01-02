@@ -185,6 +185,7 @@ class SettingsController extends Controller
         return view('settings.subscription', [
             'isPro' => $isPro,
             'subscription' => $subscription,
+            'trialDays' => Subscription::trialDaysFor($user),
             'priceLabel' => $subscription ? ($prices[$subscription->product_id] ?? null) : null,
             'isAnnual' => $subscription && str($subscription->product_id)->endsWith('annual'),
             'isGooglePlay' => $subscription && in_array($subscription->product_id, Subscription::OFFLINE_PRODUCT_IDS, true),

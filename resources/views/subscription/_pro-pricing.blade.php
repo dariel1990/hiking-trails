@@ -6,8 +6,13 @@
 <div class="flex items-center gap-3 rounded-xl ring-1 ring-primary-300/25 bg-primary-500/10 px-5 py-4">
     <svg class="w-5 h-5 text-primary-200 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2zM12 14l2 2"/></svg>
     <p class="text-sm text-white/80">
-        <span class="font-semibold text-white">Try Pro free for {{ $trialDays }} days.</span>
-        Pick a plan below, cancel anytime.
+        @if($trialDays > 0)
+            <span class="font-semibold text-white">Try Pro free for {{ $trialDays }} days.</span>
+            Pick a plan below, cancel anytime.
+        @else
+            <span class="font-semibold text-white">Your plan starts today.</span>
+            The free trial is for new subscribers, so you pay when you check out. Cancel anytime.
+        @endif
     </p>
 </div>
 

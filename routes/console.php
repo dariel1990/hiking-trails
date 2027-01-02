@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\UserActivityLog;
 use App\Support\DeveloperAlert;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -25,3 +26,9 @@ Schedule::command('carousel:expire')
 Schedule::command('events:expire')
     ->dailyAt('00:05')
     ->timezone(config('app.local_timezone'));
+
+// User activity logs hold IP addresses, so they are deleted after 12 months.
+Schedule::command('model:prune', ['--model' => [UserActivityLog::class]])
+    ->dailyAt('00:15')
+    ->timezone(config('app.local_timezone'))
+    ->onFailure(fn () => DeveloperAlert::send('model:prune', 'Command exited with a non-zero status.'));

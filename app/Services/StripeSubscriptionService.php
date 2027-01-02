@@ -44,6 +44,21 @@ class StripeSubscriptionService
         string $cancelUrl,
         string $currency = 'CAD',
     ): CheckoutSession {
+        return $this->stripe->checkout->sessions->create(
+            $this->checkoutParams($user, $plan, $successUrl, $cancelUrl, $currency)
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function checkoutParams(
+        User $user,
+        string $plan,
+        string $successUrl,
+        string $cancelUrl,
+        string $currency = 'CAD',
+    ): array {
         $params = [
             'mode' => 'subscription',
             'line_items' => [['price' => $this->priceFor($plan), 'quantity' => 1]],
@@ -53,11 +68,16 @@ class StripeSubscriptionService
             'allow_promotion_codes' => true,
             'currency' => strtolower($currency),
             'subscription_data' => [
-                'trial_period_days' => setting('trial_days', config('services.stripe.trial_days')),
                 'metadata' => ['user_id' => $user->id],
             ],
             'metadata' => ['user_id' => $user->id],
         ];
+
+        // Stripe rejects a trial of 0 days, so the key is left out instead.
+        $trialDays = Subscription::trialDaysFor($user);
+        if ($trialDays > 0) {
+            $params['subscription_data']['trial_period_days'] = $trialDays;
+        }
 
         if ($user->stripe_customer_id) {
             $params['customer'] = $user->stripe_customer_id;
@@ -65,7 +85,7 @@ class StripeSubscriptionService
             $params['customer_email'] = $user->email;
         }
 
-        return $this->stripe->checkout->sessions->create($params);
+        return $params;
     }
 
     public function createBillingPortalSession(User $user, string $returnUrl): PortalSession

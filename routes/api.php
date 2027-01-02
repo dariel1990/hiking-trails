@@ -122,6 +122,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Phase B (deferred) — wiring in place, Google verification stubbed.
     Route::post('/billing/verify-purchase', [BillingController::class, 'verifyPurchase'])
         ->middleware('throttle:300,1');
+    Route::post('/billing/ios-trial-refusal', [BillingController::class, 'iosTrialRefusal'])
+        ->middleware('throttle:60,1');
 });
 
 // Google Real-Time Developer Notifications (Pub/Sub push) — public, secret-gated.

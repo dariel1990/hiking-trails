@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Subscription;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Subscription\CheckoutRequest;
+use App\Models\Subscription;
 use App\Services\RegionalPricingService;
 use App\Services\StripeSubscriptionService;
 use App\Support\AppClient;
@@ -34,7 +35,7 @@ class WebSubscriptionController extends Controller
             'priceAnnual' => $pricing['annual'],
             'symbol' => $pricing['symbol'],
             'currency' => $pricing['currency'],
-            'trialDays' => (int) setting('trial_days', config('services.stripe.trial_days')),
+            'trialDays' => Subscription::trialDaysFor($request->user()),
         ]);
     }
 

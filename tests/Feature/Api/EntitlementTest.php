@@ -30,6 +30,7 @@ class EntitlementTest extends TestCase
                     'status' => 'expired',
                     'expiresAt' => null,
                     'inGracePeriod' => false,
+                    'trialEligible' => true,
                 ],
             ]);
     }
@@ -83,5 +84,19 @@ class EntitlementTest extends TestCase
 
         Subscription::factory()->active()->create(['user_id' => $user->id]);
         $this->assertTrue($user->fresh()->hasActiveOfflineEntitlement());
+    }
+
+    public function test_pro_from_any_store_ends_the_apps_free_trial(): void
+    {
+        foreach (['web', 'ios'] as $store) {
+            $user = User::factory()->create();
+            Subscription::factory()->expired()->{$store}()->create(['user_id' => $user->id]);
+            Sanctum::actingAs($user);
+
+            $this->getJson('/api/me/entitlements')
+                ->assertOk()
+                ->assertJsonPath('offline.active', false)
+                ->assertJsonPath('offline.trialEligible', false);
+        }
     }
 }

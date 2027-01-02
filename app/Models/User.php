@@ -4,14 +4,19 @@ namespace App\Models;
 
 use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyEmailNotification;
+use App\Observers\UserObserver;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+#[ObservedBy(UserObserver::class)]
 class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens, HasFactory, Notifiable;
@@ -118,6 +123,17 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Free trials are for new subscribers: one per account, whichever store the
+     * earlier Pro subscription came from and whether or not it was ever paid.
+     */
+    public function isEligibleForProTrial(): bool
+    {
+        return ! $this->subscriptions()
+            ->whereIn('product_id', Subscription::PRO_PRODUCT_IDS)
+            ->exists();
+    }
+
+    /**
      * Alias kept for the Android entitlement contract (the app reads "offline").
      */
     public function hasActiveOfflineEntitlement(): bool
@@ -146,7 +162,7 @@ class User extends Authenticatable implements MustVerifyEmail
     /**
      * Build the `offline` entitlement payload the Android app gates on.
      *
-     * @return array{active: bool, productId: ?string, status: string, expiresAt: ?string, inGracePeriod: bool}
+     * @return array{active: bool, productId: ?string, status: string, expiresAt: ?string, inGracePeriod: bool, trialEligible: bool}
      */
     public function offlineEntitlementPayload(): array
     {
@@ -159,6 +175,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 'status' => 'expired',
                 'expiresAt' => null,
                 'inGracePeriod' => false,
+                'trialEligible' => $this->isEligibleForProTrial(),
             ];
         }
 
@@ -168,6 +185,68 @@ class User extends Authenticatable implements MustVerifyEmail
             'status' => $subscription->status,
             'expiresAt' => $subscription->expires_at?->toIso8601ZuluString(),
             'inGracePeriod' => $subscription->status === 'in_grace_period',
+            'trialEligible' => $this->isEligibleForProTrial(),
         ];
+    }
+
+    /**
+     * Scope to accounts using Apple's "Hide My Email" address. Admin reports leave
+     * these out by default at the owner's request; they can include real customers.
+     */
+    public function scopeApplePrivateEmail(Builder $query): Builder
+    {
+        return $query->whereLike('users.email', '%@privaterelay.appleid.com');
+    }
+
+    public function activityLogs(): HasMany
+    {
+        return $this->hasMany(UserActivityLog::class);
+    }
+
+    public function trailVisits(): HasMany
+    {
+        return $this->hasMany(TrailVisit::class);
+    }
+
+    /**
+     * How the account signs in, for admin reports.
+     */
+    public function signUpMethodLabel(): string
+    {
+        return match (true) {
+            filled($this->apple_id) && filled($this->google_id) => 'Apple and Google',
+            filled($this->apple_id) => 'Apple',
+            filled($this->google_id) => 'Google',
+            default => 'Email',
+        };
+    }
+
+    public function emailLogs(): MorphMany
+    {
+        return $this->morphMany(EmailLog::class, 'notifiable');
+    }
+
+    /**
+     * The subscription admin lists show: the one giving Pro now, otherwise the
+     * latest. Uses the loaded relation so lists run no query per user.
+     */
+    public function reportSubscription(): ?Subscription
+    {
+        $newestFirst = $this->subscriptions->sortByDesc('updated_at');
+
+        return $newestFirst->first(fn (Subscription $subscription): bool => $subscription->isEntitled())
+            ?? $newestFirst->first();
+    }
+
+    public function planLabel(): string
+    {
+        $subscription = $this->reportSubscription();
+
+        return match (true) {
+            $subscription === null => 'Free',
+            ! $subscription->isEntitled() => 'Past subscriber',
+            $subscription->is_trial => $subscription->productLabel().' (trial)',
+            default => $subscription->productLabel(),
+        };
     }
 }

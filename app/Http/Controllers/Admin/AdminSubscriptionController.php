@@ -2,54 +2,82 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\StreamsCsv;
 use App\Http\Controllers\Controller;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Notifications\NewSubscriptionNotification;
+use App\Services\SubscriptionReportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class AdminSubscriptionController extends Controller
 {
-    public function index(): View
+    use StreamsCsv;
+
+    public function index(Request $request, SubscriptionReportService $report): View
     {
-        $stats = [
-            'active' => Subscription::entitled()->count(),
-            'android' => Subscription::entitled()->where('platform', 'android')->count(),
-            'web' => Subscription::entitled()->where('platform', 'web')->count(),
-            'expiring_soon' => Subscription::entitled()
-                ->whereNotNull('expires_at')
-                ->where('expires_at', '<=', now()->addDays(setting('grace_period_days')))
-                ->count(),
-        ];
+        $filters = $report->filters($request);
 
-        $subscriptions = Subscription::query()
-            ->with('user')
-            ->orderByDesc('created_at')
-            ->paginate(setting('admin_per_page'));
+        return view('admin.subscriptions.index', [
+            'filters' => $filters,
+            'stats' => $report->stats($filters),
+            'privateEmailCount' => $report->privateEmailCount(),
+            'subscriptions' => $report->query($filters)->paginate(setting('admin_per_page'))->withQueryString(),
+        ]);
+    }
 
-        return view('admin.subscriptions.index', compact('subscriptions', 'stats'));
+    public function export(Request $request, SubscriptionReportService $report): StreamedResponse
+    {
+        $timezone = config('app.local_timezone');
+
+        return $this->streamCsv(
+            'subscriptions',
+            ['ID', 'Name', 'Email', 'Platform', 'Plan', 'Status', 'Trial', 'Trial ends', 'Auto-renew', 'Price', 'Currency', 'Country', 'Started', 'Expires', 'Test purchase', 'Transaction ID'],
+            $report->query($report->filters($request))->lazy(200)->map(function (Subscription $subscription) use ($timezone): array {
+                $price = $subscription->billingPrice();
+
+                return [
+                    $subscription->id,
+                    $subscription->user?->name,
+                    $subscription->user?->email,
+                    $subscription->platformLabel(),
+                    $subscription->productLabel(),
+                    $subscription->displayStatusLabel(),
+                    $subscription->is_trial ? 'Yes' : 'No',
+                    $subscription->trial_ends_at?->timezone($timezone)->format('Y-m-d'),
+                    $subscription->auto_renewing ? 'On' : 'Off',
+                    $price['amount'] ?? null,
+                    $price['currency'] ?? null,
+                    $subscription->billingCountry(),
+                    $subscription->created_at->timezone($timezone)->format('Y-m-d'),
+                    $subscription->expires_at?->timezone($timezone)->format('Y-m-d'),
+                    $subscription->isTestPurchase() ? 'Yes' : 'No',
+                    $subscription->raw_payload['latestOrderId'] ?? $subscription->original_transaction_id ?? $subscription->purchase_token,
+                ];
+            }),
+        );
     }
 
     public function show(Subscription $subscription): View
     {
         $subscription->load('user');
 
-        return view('admin.subscriptions.show', compact('subscription'));
-    }
-
-    public function cancel(Subscription $subscription): RedirectResponse
-    {
-        $subscription->status = 'canceled';
-        $subscription->auto_renewing = false;
-        $subscription->save();
-
-        return redirect()->route('admin.subscriptions.show', $subscription)
-            ->with('success', 'Subscription cancelled.');
+        return view('admin.subscriptions.show', [
+            'subscription' => $subscription,
+            'histories' => $subscription->histories()->with('actor')->latest('id')->get(),
+            'otherSubscriptions' => Subscription::query()
+                ->where('user_id', $subscription->user_id)
+                ->whereKeyNot($subscription->id)
+                ->latest()
+                ->get(),
+            'emails' => $subscription->user?->emailLogs()->latest('id')->limit(10)->get() ?? collect(),
+        ]);
     }
 
     public function extend(Request $request, Subscription $subscription): RedirectResponse
